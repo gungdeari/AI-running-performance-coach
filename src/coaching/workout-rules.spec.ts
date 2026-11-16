@@ -1,4 +1,4 @@
-import type { CoachingContext } from './coaching.types';
+import type { CoachingContext, CoachingActivityFeedback } from './coaching.types';
 import type { PeriodMetrics } from '../metrics/metrics.types';
 
 import { generateWorkoutPrescription } from './workout-rules';
@@ -65,6 +65,29 @@ function createContext(
     personalRecords: [],
     dataStatus: 'sufficient',
     limitations: [],
+    strength: {
+      preference: null,
+      feedback: [],
+      availableExercises: [],
+    },
+    trainingGoal: null,
+    ...overrides,
+  };
+}
+
+function createFeedback(
+  overrides: Partial<CoachingActivityFeedback> = {},
+): CoachingActivityFeedback {
+  const timestamp = new Date('2026-11-06T08:00:00.000Z');
+
+  return {
+    activityId: 'activity-feedback-1',
+    rpe: null,
+    legFatigue: null,
+    workoutDifficulty: null,
+    perceivedResponse: null,
+    createdAt: timestamp,
+    updatedAt: timestamp,
     ...overrides,
   };
 }
@@ -183,5 +206,144 @@ describe('Workout Rules', () => {
         ).toThrow(RangeError);
       },
     );
+
+    it('should block tempo prescription when recent RPE is high', () => {
+      const context = createContext();
+
+      context.strength.feedback = [
+        createFeedback({ rpe: 8 }),
+      ];
+
+      expect(() =>
+        generateWorkoutPrescription(context, 'tempo'),
+      ).toThrow(
+        'Automatic tempo prescription is blocked due to high recent RPE.',
+      );
+    });
+  });
+
+  it('should reduce strength training load when leg fatigue is high', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({ legFatigue: 4 }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('low');
+    expect(result.durationMinutes).toBe(20);
+    expect(result.title).toBe('Light Bodyweight Strength Training');
+    expect(result.rationaleObservationCodes).toContain(
+      'high_leg_fatigue',
+    );
+  });
+
+  it('should reduce strength training load when workout difficulty is hard', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({ workoutDifficulty: 'HARD' }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('low');
+    expect(result.durationMinutes).toBe(20);
+    expect(result.rationaleObservationCodes).toContain(
+      'high_workout_difficulty',
+    );
+  });
+
+  it('should reduce strength training load when workout difficulty is very hard', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({ workoutDifficulty: 'VERY_HARD' }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('low');
+    expect(result.durationMinutes).toBe(20);
+    expect(result.rationaleObservationCodes).toContain(
+      'high_workout_difficulty',
+    );
+  });
+
+  it('should reduce strength training load when perceived response is worse than expected', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({
+        perceivedResponse: 'WORSE_THAN_EXPECTED',
+      }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('low');
+    expect(result.durationMinutes).toBe(20);
+    expect(result.rationaleObservationCodes).toContain(
+      'worse_than_expected',
+    );
+  });
+
+  it('should record all applicable feedback observations', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({
+        legFatigue: 4,
+        workoutDifficulty: 'VERY_HARD',
+        perceivedResponse: 'WORSE_THAN_EXPECTED',
+      }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('low');
+    expect(result.durationMinutes).toBe(20);
+
+    expect(result.rationaleObservationCodes).toEqual([
+      'high_leg_fatigue',
+      'high_workout_difficulty',
+      'worse_than_expected',
+    ]);
+  });
+
+  it('should not adapt strength training based on invalid numeric feedback', () => {
+    const context = createContext();
+
+    context.strength.feedback = [
+      createFeedback({
+        rpe: 11,
+        legFatigue: 6,
+      }),
+    ];
+
+    const result = generateWorkoutPrescription(
+      context,
+      'strength_training',
+    );
+
+    expect(result.intensity).toBe('moderate');
+    expect(result.durationMinutes).toBe(25);
+    expect(result.rationaleObservationCodes).toEqual([]);
   });
 });

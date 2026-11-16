@@ -72,6 +72,12 @@ function createContext(
     personalRecords: [],
     dataStatus: 'sufficient',
     limitations: [],
+    strength: {
+      preference: null,
+      feedback: [],
+      availableExercises: [],
+    },
+    trainingGoal: null,
     ...overrides,
   };
 }

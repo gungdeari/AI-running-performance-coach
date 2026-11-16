@@ -1,3 +1,4 @@
+
 import type {
   CoachingContext,
   CoachingRecommendationResult,
@@ -8,6 +9,27 @@ import { analyzeTraining } from './training-analysis';
 import { generateWorkoutPrescription } from './workout-rules';
 import { validateWorkoutPrescription } from './recommendation-validator';
 import { buildCoachingExplanation } from './coaching-explanation';
+
+function createRejectedResult(
+  prescription: WorkoutPrescription,
+  code: string,
+  description: string,
+): CoachingRecommendationResult {
+  return {
+    status: 'rejected',
+    prescription,
+    validation: {
+      valid: false,
+      issues: [
+        {
+          code,
+          severity: 'error',
+          description,
+        },
+      ],
+    },
+  };
+}
 
 export function finalizeCoachingRecommendation(
   context: CoachingContext,

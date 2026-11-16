@@ -1,6 +1,8 @@
+
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { TrainingGoalsService } from '../goals/training-goals.service';
 
 import {
   aggregateActivitiesByPeriod,
@@ -25,12 +27,20 @@ import type {
 
 import {
   COACHING_MINIMUM_RECENT_ACTIVITIES,
-  COACHING_TIMEZONE,
 } from './coaching.constants';
+
+import {
+  getCompatibleEquipmentLevels,
+} from '../strength/strength-exercise.rules';
+
+import type {
+  ExerciseEquipmentLevelValue,
+} from '../strength/strength-exercise.types';
 
 import type {
   CoachingContext,
   CoachingLimitation,
+  CoachingTrainingGoal,
 } from './coaching.types';
 
 function shiftWeekKey(key: string, weeks: number): string {
@@ -47,7 +57,10 @@ function getLocalWeekStart(key: string): Date {
 
 @Injectable()
 export class CoachingContextService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly trainingGoalsService: TrainingGoalsService,
+  ) {}
 
   async buildContext(
     userId: string,
@@ -150,14 +163,20 @@ export class CoachingContextService {
     if (!recentActivities.some((activity) => activity.averageHr != null)) {
       limitations.push({
         code: 'missing_heart_rate_data',
-        description: 'Recent activities do not contain heart rate data.',
+        description:
+          'Recent activities do not contain heart rate data.',
       });
     }
 
-    if (!recentActivities.some((activity) => activity.averageCadence != null)) {
+    if (
+      !recentActivities.some(
+        (activity) => activity.averageCadence != null,
+      )
+    ) {
       limitations.push({
         code: 'missing_cadence_data',
-        description: 'Recent activities do not contain cadence data.',
+        description:
+          'Recent activities do not contain cadence data.',
       });
     }
 
@@ -167,6 +186,108 @@ export class CoachingContextService {
           typeof activity.id === 'string' && activity.id.length > 0,
       ),
     );
+
+    // Training goal context
+    const activeGoal =
+      await this.trainingGoalsService.getActiveGoal(userId);
+
+    const targetDistanceM =
+      activeGoal?.targetDistanceM != null
+        ? Number(activeGoal.targetDistanceM)
+        : null;
+
+    const trainingGoal: CoachingTrainingGoal | null =
+      activeGoal && targetDistanceM != null
+        ? {
+            id: activeGoal.id,
+            targetDistanceM,
+            targetTimeSeconds: activeGoal.targetTimeSeconds,
+            targetPaceSecondsPerKm:
+              activeGoal.targetTimeSeconds != null &&
+              targetDistanceM > 0
+                ? Math.round(
+                    activeGoal.targetTimeSeconds /
+                      (targetDistanceM / 1000),
+                  )
+                : null,
+            eventName: activeGoal.eventName,
+            eventDate: activeGoal.eventDate,
+          }
+        : null;
+
+    // Strength personalization and activity feedback context
+    const recentActivityIds = recentActivities
+      .map((activity) => activity.id)
+      .filter(
+        (id): id is string =>
+          typeof id === 'string' && id.length > 0,
+      );
+
+    const [preference, feedback] = await Promise.all([
+      this.prisma.strengthPreference.findUnique({
+        where: { userId },
+        select: {
+          preferredDays: true,
+          sessionDurationMin: true,
+          sessionDurationMax: true,
+          intensity: true,
+          equipmentLevel: true,
+          isActive: true,
+        },
+      }),
+
+      recentActivityIds.length > 0
+        ? this.prisma.activityFeedback.findMany({
+            where: {
+              userId,
+              activityId: {
+                in: recentActivityIds,
+              },
+            },
+            orderBy: {
+              updatedAt: 'desc',
+            },
+            select: {
+              activityId: true,
+              rpe: true,
+              legFatigue: true,
+              workoutDifficulty: true,
+              perceivedResponse: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const availableExercises = preference?.isActive
+      ? await this.prisma.strengthExercise.findMany({
+          where: {
+            isActive: true,
+            equipmentRequirement: {
+              in: getCompatibleEquipmentLevels(
+                preference.equipmentLevel as ExerciseEquipmentLevelValue,
+              ),
+            },
+          },
+          orderBy: {
+            name: 'asc',
+          },
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            description: true,
+            targetAreas: true,
+            difficulty: true,
+            equipmentRequirement: true,
+            exerciseType: true,
+            defaultSets: true,
+            defaultReps: true,
+            defaultDurationSeconds: true,
+          },
+        })
+      : [];
 
     return {
       generatedAt: now.toISOString(),
@@ -187,6 +308,14 @@ export class CoachingContextService {
           : null,
 
       personalRecords,
+
+      trainingGoal,
+
+      strength: {
+        preference,
+        feedback,
+        availableExercises,
+      },
 
       dataStatus:
         limitations.some(

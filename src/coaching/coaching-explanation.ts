@@ -19,7 +19,9 @@ function formatTarget(
   return 'target belum tersedia';
 }
 
-function formatIntensity(intensity: WorkoutPrescription['intensity']): string {
+function formatIntensity(
+  intensity: WorkoutPrescription['intensity'],
+): string {
   switch (intensity) {
     case 'low':
       return 'rendah';
@@ -28,6 +30,44 @@ function formatIntensity(intensity: WorkoutPrescription['intensity']): string {
     case 'high':
       return 'tinggi';
   }
+}
+
+
+function buildStrengthAdaptationExplanation(
+  analysis: TrainingAnalysis,
+  prescription: WorkoutPrescription,
+): string | null {
+  if (
+    !prescription.workoutType.includes('strength_training') ||
+    prescription.intensity !== 'low'
+  ) {
+    return null;
+  }
+
+  const adaptationCodes = [
+    'high_leg_fatigue',
+    'high_workout_difficulty',
+    'worse_than_expected',
+  ] as const;
+
+  const adaptationReasons = analysis.observations
+    .filter(
+      (observation) =>
+        adaptationCodes.includes(
+          observation.code as typeof adaptationCodes[number],
+        ) &&
+        prescription.rationaleObservationCodes.includes(observation.code),
+    )
+    .map((observation) => observation.summary);
+
+  if (adaptationReasons.length === 0) {
+    return null;
+  }
+
+  return (
+    `Intensitas strength ditetapkan rendah sebagai penyesuaian terhadap feedback latihan: ` +
+    `${adaptationReasons.join(' ')}`
+  );
 }
 
 function buildRationale(
@@ -52,6 +92,19 @@ function buildRationale(
     );
   }
 
+  const adaptationExplanation = buildStrengthAdaptationExplanation(
+    analysis,
+    prescription,
+  );
+
+  if (adaptationExplanation) {
+    rationale.push(adaptationExplanation);
+  }
+
+  rationale.push(
+    `Tujuan sesi: ${prescription.objective}`,
+  );
+
   for (const segment of prescription.segments) {
     rationale.push(
       `${segment.type}: ${segment.description}`,
@@ -62,8 +115,8 @@ function buildRationale(
 }
 
 export function buildCoachingExplanation(
-    analysis: TrainingAnalysis,
-    prescription: WorkoutPrescription,
+  analysis: TrainingAnalysis,
+  prescription: WorkoutPrescription,
 ): CoachingExplanation {
   const summary =
     `${prescription.title}. ${prescription.objective} ` +

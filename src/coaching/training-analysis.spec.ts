@@ -54,7 +54,12 @@ describe('analyzeTraining', () => {
     personalRecords: [],
     dataStatus: 'sufficient',
     limitations: [],
-
+    strength: {
+      preference: null,
+      feedback: [],
+      availableExercises: [],
+    },
+    trainingGoal: null,
     ...overrides,
   });
 

@@ -81,6 +81,90 @@ function createPrescription(): WorkoutPrescription {
 }
 
 describe('Coaching Explanation', () => {
+  it('should explain adaptive low-intensity strength using referenced feedback', () => {
+    const analysis = createAnalysis();
+
+    analysis.observations.push({
+      code: 'high_leg_fatigue',
+      severity: 'warning',
+      summary:
+        '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+      evidence: [
+        {
+          metric: 'high_leg_fatigue_activity_count',
+          currentValue: 2,
+          unit: 'activities',
+        },
+      ],
+    });
+
+    const prescription: WorkoutPrescription = {
+      ...createPrescription(),
+      workoutType: 'strength_training',
+      title: 'Light Bodyweight Strength Training',
+      objective: 'Menjaga kekuatan tanpa menambah beban latihan berlebihan.',
+      intensity: 'low',
+      durationMinutes: 20,
+      rationaleObservationCodes: ['high_leg_fatigue'],
+    };
+
+    const result = buildCoachingExplanation(
+      analysis,
+      prescription,
+    );
+
+    expect(result.rationale).toContain(
+      '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+    );
+
+    expect(result.rationale).toContainEqual(
+      expect.stringContaining(
+        'Intensitas strength ditetapkan rendah',
+      ),
+    );
+  });
+
+  it('should not explain adaptive strength using unreferenced observations', () => {
+    const analysis = createAnalysis();
+
+    analysis.observations.push({
+      code: 'high_leg_fatigue',
+      severity: 'warning',
+      summary:
+        '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+      evidence: [
+        {
+          metric: 'high_leg_fatigue_activity_count',
+          currentValue: 2,
+          unit: 'activities',
+        },
+      ],
+    });
+
+    const prescription: WorkoutPrescription = {
+      ...createPrescription(),
+      workoutType: 'strength_training',
+      intensity: 'low',
+      durationMinutes: 20,
+      rationaleObservationCodes: ['consistency'],
+    };
+
+    const result = buildCoachingExplanation(
+      analysis,
+      prescription,
+    );
+
+    expect(result.rationale).not.toContain(
+      '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+    );
+
+    expect(result.rationale).not.toContainEqual(
+      expect.stringContaining(
+        'Intensitas strength ditetapkan rendah',
+      ),
+    );
+  });
+
   it('should build a summary from the workout prescription', () => {
     const result = buildCoachingExplanation(
       createAnalysis(),

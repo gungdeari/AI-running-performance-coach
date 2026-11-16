@@ -1,4 +1,5 @@
 import type {
+  CoachingActivityFeedback,
   CoachingContext,
   WorkoutPrescription,
 } from './coaching.types';
@@ -75,6 +76,29 @@ function createContext(
     personalRecords: [],
     dataStatus: 'sufficient',
     limitations: [],
+    strength: {
+      preference: null,
+      feedback: [],
+      availableExercises: [],
+    },
+    trainingGoal: null,
+    ...overrides,
+  };
+}
+
+function createFeedback(
+  overrides: Partial<CoachingActivityFeedback> = {},
+): CoachingActivityFeedback {
+  const timestamp = new Date('2026-11-06T08:00:00.000Z');
+
+  return {
+    activityId: 'activity-feedback-1',
+    rpe: null,
+    legFatigue: null,
+    workoutDifficulty: null,
+    perceivedResponse: null,
+    createdAt: timestamp,
+    updatedAt: timestamp,
     ...overrides,
   };
 }
@@ -427,6 +451,115 @@ describe('Recommendation Validator', () => {
       expect(result.issues).toContainEqual(
         expect.objectContaining({
           code: 'invalid_strength_intensity',
+        }),
+      );
+    });
+
+    it('should accept adaptive low-intensity Strength Training', () => {
+      const context = createContext({
+        strength: {
+          preference: null,
+          feedback: [
+            createFeedback({ legFatigue: 4 }),
+          ],
+          availableExercises: [],
+        },
+      });
+
+      const prescription = generateWorkoutPrescription(
+        context,
+        'strength_training',
+      );
+
+      const result = validateWorkoutPrescription(
+        prescription,
+        context,
+      );
+
+      expect(result.valid).toBe(true);
+      expect(result.issues).toHaveLength(0);
+    });
+
+    it('should reject moderate Strength Training when feedback requires adaptation', () => {
+      const context = createContext({
+        strength: {
+          preference: null,
+          feedback: [
+            createFeedback({ legFatigue: 4 }),
+          ],
+          availableExercises: [],
+        },
+      });
+
+      const prescription = createPrescription('strength_training');
+
+      const result = validateWorkoutPrescription(
+        prescription,
+        context,
+      );
+
+      expect(result.valid).toBe(false);
+      expect(result.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'invalid_strength_intensity',
+        }),
+      );
+    });
+
+    it('should reject adaptive Strength Training without its rationale code', () => {
+      const context = createContext({
+        strength: {
+          preference: null,
+          feedback: [
+            createFeedback({ legFatigue: 4 }),
+          ],
+          availableExercises: [],
+        },
+      });
+
+      const prescription = generateWorkoutPrescription(
+        context,
+        'strength_training',
+      );
+
+      prescription.rationaleObservationCodes = [];
+
+      const result = validateWorkoutPrescription(
+        prescription,
+        context,
+      );
+
+      expect(result.valid).toBe(false);
+      expect(result.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'missing_strength_rationale',
+        }),
+      );
+    });
+
+    it('should reject high-intensity workouts when recent RPE is high', () => {
+      const context = createContext({
+        strength: {
+          preference: null,
+          feedback: [
+            createFeedback({ rpe: 8 }),
+          ],
+          availableExercises: [],
+        },
+      });
+
+      const prescription = createPrescription();
+      prescription.intensity = 'high';
+
+      const result = validateWorkoutPrescription(
+        prescription,
+        context,
+      );
+
+      expect(result.valid).toBe(false);
+      expect(result.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'high_rpe_intensity_block',
         }),
       );
     });

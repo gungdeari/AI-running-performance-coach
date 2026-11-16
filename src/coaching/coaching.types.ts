@@ -1,3 +1,4 @@
+
 import {
   COACHING_DATA_STATUSES,
   COACHING_LIMITATION_CODES,
@@ -50,6 +51,104 @@ export interface CoachingAnalysisWindow {
   endDate: string;
 }
 
+export type StrengthDayValue =
+  | 'MONDAY'
+  | 'TUESDAY'
+  | 'WEDNESDAY'
+  | 'THURSDAY'
+  | 'FRIDAY'
+  | 'SATURDAY'
+  | 'SUNDAY';
+
+export type StrengthIntensityValue =
+  | 'LOW'
+  | 'MODERATE'
+  | 'HIGH';
+
+export type EquipmentLevelValue =
+  | 'NONE'
+  | 'MINIMAL'
+  | 'FULL';
+
+export type ExerciseDifficultyValue =
+  | 'EASY'
+  | 'MODERATE'
+  | 'HARD';
+
+export type StrengthExerciseTypeValue =
+  | 'STRENGTH'
+  | 'MOBILITY'
+  | 'STABILITY';
+
+export type StrengthTargetAreaValue =
+  | 'GLUTES'
+  | 'QUADRICEPS'
+  | 'HAMSTRINGS'
+  | 'CALVES'
+  | 'CORE'
+  | 'HIP_STABILIZERS'
+  | 'ANKLES'
+  | 'UPPER_BODY'
+  | 'FULL_BODY';
+
+export type FeedbackWorkoutDifficulty =
+  | 'EASY'
+  | 'MODERATE'
+  | 'HARD'
+  | 'VERY_HARD';
+
+export type FeedbackPerceivedResponse =
+  | 'BETTER_THAN_EXPECTED'
+  | 'AS_EXPECTED'
+  | 'WORSE_THAN_EXPECTED';
+
+export interface CoachingStrengthPreference {
+  preferredDays: StrengthDayValue[];
+  sessionDurationMin: number;
+  sessionDurationMax: number;
+  intensity: StrengthIntensityValue;
+  equipmentLevel: EquipmentLevelValue;
+  isActive: boolean;
+}
+
+export interface CoachingActivityFeedback {
+  activityId: string;
+  rpe: number | null;
+  legFatigue: number | null;
+  workoutDifficulty: FeedbackWorkoutDifficulty | null;
+  perceivedResponse: FeedbackPerceivedResponse | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CoachingStrengthExercise {
+  slug: string;
+  name: string;
+  description: string;
+  targetAreas: StrengthTargetAreaValue[];
+  difficulty: ExerciseDifficultyValue;
+  equipmentRequirement: EquipmentLevelValue;
+  exerciseType: StrengthExerciseTypeValue;
+  defaultSets: number | null;
+  defaultReps: number | null;
+  defaultDurationSeconds: number | null;
+}
+
+export interface CoachingStrengthContext {
+  preference: CoachingStrengthPreference | null;
+  feedback: CoachingActivityFeedback[];
+  availableExercises: CoachingStrengthExercise[];
+}
+
+export interface CoachingTrainingGoal {
+  id: string;
+  targetDistanceM: number;
+  targetTimeSeconds: number | null;
+  targetPaceSecondsPerKm: number | null;
+  eventName: string | null;
+  eventDate: Date | null;
+}
+
 export interface CoachingContext {
   generatedAt: string;
   analysisWindow: CoachingAnalysisWindow;
@@ -58,6 +157,8 @@ export interface CoachingContext {
   previousPeriod: PeriodMetrics | null;
   periodComparison: PeriodComparison | null;
   personalRecords: PersonalRecordResult[];
+  strength: CoachingStrengthContext;
+  trainingGoal: CoachingTrainingGoal | null;
   dataStatus: CoachingDataStatus;
   limitations: CoachingLimitation[];
 }
@@ -124,12 +225,12 @@ export interface CoachingRecommendation {
 }
 
 export type CoachingRecommendationResult =
-| {
-    status: 'approved';
-    recommendation: CoachingRecommendation;
+  | {
+      status: 'approved';
+      recommendation: CoachingRecommendation;
   }
-| {
-    status: 'rejected';
-    prescription: WorkoutPrescription;
-    validation: RecommendationValidationResult;
+  | {
+      status: 'rejected';
+      prescription: WorkoutPrescription;
+      validation: RecommendationValidationResult;
   };

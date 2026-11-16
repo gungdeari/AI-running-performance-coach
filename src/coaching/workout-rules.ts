@@ -5,9 +5,62 @@ import {
 import type {
   CoachingContext,
   CoachingWorkoutType,
+  CoachingObservationCode,
   WorkoutPrescription,
-  WorkoutSegment,
+  CoachingActivityFeedback,
 } from './coaching.types';
+
+const HIGH_RPE_THRESHOLD = 8;
+const HIGH_LEG_FATIGUE_THRESHOLD = 4;
+
+function getFeedback(
+  context: CoachingContext,
+): CoachingActivityFeedback[] {
+  return context.strength?.feedback ?? [];
+}
+
+function hasHighLegFatigue(
+  feedback: CoachingActivityFeedback[],
+): boolean {
+  return feedback.some(
+    (item) =>
+      typeof item.legFatigue === 'number' &&
+      Number.isFinite(item.legFatigue) &&
+      item.legFatigue >= HIGH_LEG_FATIGUE_THRESHOLD &&
+      item.legFatigue <= 5,
+  );
+}
+
+function hasHighWorkoutDifficulty(
+  feedback: CoachingActivityFeedback[],
+): boolean {
+  return feedback.some(
+    (item) =>
+      item.workoutDifficulty === 'HARD' ||
+      item.workoutDifficulty === 'VERY_HARD',
+  );
+}
+
+function hasWorseThanExpectedResponse(
+  feedback: CoachingActivityFeedback[],
+): boolean {
+  return feedback.some(
+    (item) =>
+      item.perceivedResponse === 'WORSE_THAN_EXPECTED',
+  );
+}
+
+function hasHighRpe(
+  feedback: CoachingActivityFeedback[],
+): boolean {
+  return feedback.some(
+    (item) =>
+      typeof item.rpe === 'number' &&
+      Number.isFinite(item.rpe) &&
+      item.rpe >= HIGH_RPE_THRESHOLD &&
+      item.rpe <= 10,
+  );
+}
 
 function createEasyWorkout(): WorkoutPrescription {
   return {
@@ -114,14 +167,53 @@ function createLongRunWorkout(
   };
 }
 
-function createStrengthWorkout(): WorkoutPrescription {
+function createStrengthWorkout(
+  context: CoachingContext,
+): WorkoutPrescription {
+  const feedback = getFeedback(context);
+
+  const highLegFatigue = hasHighLegFatigue(feedback);
+  const highDifficulty = hasHighWorkoutDifficulty(feedback);
+  const worseThanExpected =
+    hasWorseThanExpectedResponse(feedback);
+
+  const requiresConservativeWorkout =
+    highLegFatigue ||
+    highDifficulty ||
+    worseThanExpected;
+
+  const rationaleObservationCodes: CoachingObservationCode[] = [];
+
+  if (highLegFatigue) {
+    rationaleObservationCodes.push('high_leg_fatigue');
+  }
+
+  if (highDifficulty) {
+    rationaleObservationCodes.push(
+      'high_workout_difficulty',
+    );
+  }
+
+  if (worseThanExpected) {
+    rationaleObservationCodes.push(
+      'worse_than_expected',
+    );
+  }
+
   return {
     workoutType: 'strength_training',
-    title: 'Bodyweight Strength Training',
-    objective:
-      'Support general running strength with a moderate bodyweight session.',
-    intensity: 'moderate',
-    durationMinutes: 25,
+    title: requiresConservativeWorkout
+      ? 'Light Bodyweight Strength Training'
+      : 'Bodyweight Strength Training',
+    objective: requiresConservativeWorkout
+      ? 'Maintain strength with a reduced training load and comfortable effort.'
+      : 'Support general running strength with a moderate bodyweight session.',
+    intensity: requiresConservativeWorkout
+      ? 'low'
+      : 'moderate',
+    durationMinutes: requiresConservativeWorkout
+      ? 20
+      : 25,
     distanceKm: null,
     segments: [
       {
@@ -133,9 +225,12 @@ function createStrengthWorkout(): WorkoutPrescription {
       },
       {
         type: 'main',
-        description:
-          'Perform controlled bodyweight exercises with comfortable effort.',
-        durationMinutes: 15,
+        description: requiresConservativeWorkout
+          ? 'Perform gentle bodyweight movements with controlled, comfortable effort. Avoid pushing through fatigue.'
+          : 'Perform controlled bodyweight exercises with comfortable effort.',
+        durationMinutes: requiresConservativeWorkout
+          ? 10
+          : 15,
         distanceKm: null,
       },
       {
@@ -146,7 +241,7 @@ function createStrengthWorkout(): WorkoutPrescription {
         distanceKm: null,
       },
     ],
-    rationaleObservationCodes: [],
+    rationaleObservationCodes,
   };
 }
 
@@ -155,6 +250,7 @@ export function generateWorkoutPrescription(
   requestedWorkoutType?: CoachingWorkoutType,
 ): WorkoutPrescription {
   const workoutType = requestedWorkoutType ?? 'easy';
+  const feedback = getFeedback(context);
 
   switch (workoutType) {
     case 'easy':
@@ -170,10 +266,16 @@ export function generateWorkoutPrescription(
       return createLongRunWorkout(context);
 
     case 'strength_training':
-      return createStrengthWorkout();
+      return createStrengthWorkout(context);
 
     case 'tempo':
     case 'interval':
+      if (hasHighRpe(feedback)) {
+        throw new RangeError(
+          `Automatic ${workoutType} prescription is blocked due to high recent RPE.`,
+        );
+      }
+
       throw new RangeError(
         `Automatic prescription for ${workoutType} is not supported yet.`,
       );

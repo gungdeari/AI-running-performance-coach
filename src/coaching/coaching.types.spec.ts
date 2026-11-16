@@ -1,3 +1,4 @@
+
 import {
   COACHING_WORKOUT_TYPES,
   COACHING_DATA_STATUSES,
@@ -8,7 +9,7 @@ import {
   WORKOUT_SEGMENT_TYPES,
   RECOMMENDATION_VALIDATION_SEVERITIES,
 } from './coaching.constants';
-  
+
 describe('Coaching contracts', () => {
   it('should define the supported workout types', () => {
     expect(COACHING_WORKOUT_TYPES).toEqual([
@@ -28,7 +29,7 @@ describe('Coaching contracts', () => {
   });
 
   it('should define observation codes and severities', () => {
-    expect(COACHING_OBSERVATION_CODES).toHaveLength(5);
+    expect(COACHING_OBSERVATION_CODES).toHaveLength(9);
     expect(COACHING_OBSERVATION_SEVERITIES).toEqual([
       'info',
       'warning',

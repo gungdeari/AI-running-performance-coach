@@ -5,11 +5,24 @@ import {
 } from './coaching.constants';
 
 import type {
+  CoachingActivityFeedback,
   CoachingContext,
   RecommendationValidationIssue,
   RecommendationValidationResult,
   WorkoutPrescription,
 } from './coaching.types';
+
+const HIGH_RPE_THRESHOLD = 8;
+const HIGH_LEG_FATIGUE_THRESHOLD = 4;
+
+const ADAPTIVE_STRENGTH_CODES = [
+  'high_leg_fatigue',
+  'high_workout_difficulty',
+  'worse_than_expected',
+] as const;
+
+type AdaptiveStrengthCode =
+  (typeof ADAPTIVE_STRENGTH_CODES)[number];
 
 function isPositiveFinite(value: number): boolean {
   return Number.isFinite(value) && value > 0;
@@ -25,6 +38,63 @@ function addIssue(
     severity: 'error',
     description,
   });
+}
+
+function getFeedback(
+  context: CoachingContext,
+): CoachingActivityFeedback[] {
+  return context.strength?.feedback ?? [];
+}
+
+function hasHighRpe(context: CoachingContext): boolean {
+  return getFeedback(context).some(
+    (item) =>
+      typeof item.rpe === 'number' &&
+      Number.isFinite(item.rpe) &&
+      item.rpe >= HIGH_RPE_THRESHOLD &&
+      item.rpe <= 10,
+  );
+}
+
+function getExpectedStrengthAdaptations(
+  context: CoachingContext,
+): AdaptiveStrengthCode[] {
+  const feedback = getFeedback(context);
+
+  const hasHighLegFatigue = feedback.some(
+    (item) =>
+      typeof item.legFatigue === 'number' &&
+      Number.isFinite(item.legFatigue) &&
+      item.legFatigue >= HIGH_LEG_FATIGUE_THRESHOLD &&
+      item.legFatigue <= 5,
+  );
+
+  const hasHighDifficulty = feedback.some(
+    (item) =>
+      item.workoutDifficulty === 'HARD' ||
+      item.workoutDifficulty === 'VERY_HARD',
+  );
+
+  const hasWorseResponse = feedback.some(
+    (item) =>
+      item.perceivedResponse === 'WORSE_THAN_EXPECTED',
+  );
+
+  const expectedCodes: AdaptiveStrengthCode[] = [];
+
+  if (hasHighLegFatigue) {
+    expectedCodes.push('high_leg_fatigue');
+  }
+
+  if (hasHighDifficulty) {
+    expectedCodes.push('high_workout_difficulty');
+  }
+
+  if (hasWorseResponse) {
+    expectedCodes.push('worse_than_expected');
+  }
+
+  return expectedCodes;
 }
 
 function validatePrescriptionFields(
@@ -174,6 +244,15 @@ function validatePrescriptionFields(
         'Segment distances do not match the workout distance.',
       );
     }
+  }
+
+  if (!Array.isArray(prescription.rationaleObservationCodes)) {
+    addIssue(
+      issues,
+      'invalid_rationale_codes',
+      'Workout rationale observation codes must be an array.',
+    );
+    return;
   }
 
   for (const code of prescription.rationaleObservationCodes) {
@@ -328,12 +407,43 @@ function validateWorkoutType(
     }
 
     case 'strength_training': {
-      if (prescription.intensity !== 'moderate') {
+      const expectedAdaptations =
+        getExpectedStrengthAdaptations(context);
+
+      const expectedIntensity =
+        expectedAdaptations.length > 0 ? 'low' : 'moderate';
+
+      if (prescription.intensity !== expectedIntensity) {
         addIssue(
           issues,
           'invalid_strength_intensity',
-          'Strength Training must use moderate intensity.',
+          expectedAdaptations.length > 0
+            ? 'Strength Training must use low intensity when recent feedback indicates elevated training stress.'
+            : 'Strength Training must use moderate intensity when no adaptive feedback trigger exists.',
         );
+      }
+
+      for (const code of expectedAdaptations) {
+        if (!prescription.rationaleObservationCodes.includes(code)) {
+          addIssue(
+            issues,
+            'missing_strength_rationale',
+            `Strength Training must reference the ${code} observation.`,
+          );
+        }
+      }
+
+      for (const code of ADAPTIVE_STRENGTH_CODES) {
+        if (
+          prescription.rationaleObservationCodes.includes(code) &&
+          !expectedAdaptations.includes(code)
+        ) {
+          addIssue(
+            issues,
+            'invalid_strength_rationale',
+            `Strength Training cannot reference ${code} without matching recent feedback.`,
+          );
+        }
       }
 
       if (
@@ -390,6 +500,17 @@ export function validateWorkoutPrescription(
 
   validatePrescriptionFields(prescription, issues);
   validateWorkoutType(prescription, context, issues);
+
+  if (
+    prescription.intensity === 'high' &&
+    hasHighRpe(context)
+  ) {
+    addIssue(
+      issues,
+      'high_rpe_intensity_block',
+      'High-intensity workouts are blocked when recent RPE is 8 or higher.',
+    );
+  }
 
   return {
     valid: issues.length === 0,
