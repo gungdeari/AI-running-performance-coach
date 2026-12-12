@@ -10,6 +10,14 @@ export class AppController {
     return 'Hello World!';
   }
 
+  @Get('health')
+  checkHealth() {
+    return {
+      status: 'ok',
+      service: 'running-performance-coach',
+    };
+  }
+
   @Get('health/database')
   async checkDatabase() {
     await this.prisma.$queryRaw`SELECT 1`;
