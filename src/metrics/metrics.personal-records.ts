@@ -1,103 +1,98 @@
 import {
-    PERSONAL_RECORD_TARGETS,
-    PERSONAL_RECORD_TOLERANCE,
-  } from './metrics.constants';
+  PERSONAL_RECORD_TARGETS,
+  PERSONAL_RECORD_TOLERANCE,
+} from './metrics.constants';
 
-  import { filterEligibleRunningActivities } from './metrics.eligibility';
+import { filterEligibleRunningActivities } from './metrics.eligibility';
 
-  import {
-    PersonalRecordActivityInput,
-    PersonalRecordEntry,
-    PersonalRecordResult,
-  } from './metrics.types';
+import {
+  PersonalRecordActivityInput,
+  PersonalRecordEntry,
+  PersonalRecordResult,
+} from './metrics.types';
 
-  function normalizeStartedAt(
-    value: Date | string | null | undefined,
-  ): string | null {
-    if (value == null) {
-      return null;
-    }
-
-    const date = value instanceof Date ? value : new Date(value);
-
-    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+function normalizeStartedAt(
+  value: Date | string | null | undefined,
+): string | null {
+  if (value == null) {
+    return null;
   }
 
-  function comparePersonalRecords(
-    left: PersonalRecordEntry,
-    right: PersonalRecordEntry,
-  ): number {
-    if (left.durationSeconds !== right.durationSeconds) {
-      return left.durationSeconds - right.durationSeconds;
-    }
+  const date = value instanceof Date ? value : new Date(value);
 
-    const leftTime = left.startedAt
-      ? new Date(left.startedAt).getTime()
-      : null;
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
 
-    const rightTime = right.startedAt
-      ? new Date(right.startedAt).getTime()
-      : null;
-
-    if (leftTime !== rightTime) {
-      if (leftTime === null) return 1;
-      if (rightTime === null) return -1;
-
-      return leftTime - rightTime;
-    }
-
-    if (left.activityId < right.activityId) return -1;
-    if (left.activityId > right.activityId) return 1;
-
-    return 0;
+function comparePersonalRecords(
+  left: PersonalRecordEntry,
+  right: PersonalRecordEntry,
+): number {
+  if (left.durationSeconds !== right.durationSeconds) {
+    return left.durationSeconds - right.durationSeconds;
   }
 
-  export function calculatePersonalRecords(
-    activities: PersonalRecordActivityInput[],
-  ): PersonalRecordResult[] {
-    const { eligibleActivities } =
-      filterEligibleRunningActivities(activities);
+  const leftTime = left.startedAt ? new Date(left.startedAt).getTime() : null;
 
-    return PERSONAL_RECORD_TARGETS.map((target) => {
-      const minDistanceM =
-        target.distanceM * (1 - PERSONAL_RECORD_TOLERANCE);
+  const rightTime = right.startedAt
+    ? new Date(right.startedAt).getTime()
+    : null;
 
-      const maxDistanceM =
-        target.distanceM * (1 + PERSONAL_RECORD_TOLERANCE);
+  if (leftTime !== rightTime) {
+    if (leftTime === null) return 1;
+    if (rightTime === null) return -1;
 
-      const candidates: PersonalRecordEntry[] = [];
+    return leftTime - rightTime;
+  }
 
-      for (const activity of eligibleActivities) {
-        const activityId = activity.id;
+  if (left.activityId < right.activityId) return -1;
+  if (left.activityId > right.activityId) return 1;
 
-        if (!activityId) {
-          continue;
-        }
+  return 0;
+}
 
-        const distanceM = activity.distanceM as number;
-        const durationSeconds = activity.durationSeconds as number;
+export function calculatePersonalRecords(
+  activities: PersonalRecordActivityInput[],
+): PersonalRecordResult[] {
+  const { eligibleActivities } = filterEligibleRunningActivities(activities);
 
-        if (distanceM < minDistanceM || distanceM > maxDistanceM) {
-          continue;
-        }
+  return PERSONAL_RECORD_TARGETS.map((target) => {
+    const minDistanceM = target.distanceM * (1 - PERSONAL_RECORD_TOLERANCE);
 
-        candidates.push({
-          activityId,
-          distanceM,
-          durationSeconds,
-          startedAt: normalizeStartedAt(activity.startedAt),
-        });
+    const maxDistanceM = target.distanceM * (1 + PERSONAL_RECORD_TOLERANCE);
+
+    const candidates: PersonalRecordEntry[] = [];
+
+    for (const activity of eligibleActivities) {
+      const activityId = activity.id;
+
+      if (!activityId) {
+        continue;
       }
 
-      candidates.sort(comparePersonalRecords);
+      const distanceM = activity.distanceM as number;
+      const durationSeconds = activity.durationSeconds as number;
 
-      return {
-        key: target.key,
-        label: target.label,
-        targetDistanceM: target.distanceM,
-        minDistanceM,
-        maxDistanceM,
-        record: candidates[0] ?? null,
-      };
-    });
-  }
+      if (distanceM < minDistanceM || distanceM > maxDistanceM) {
+        continue;
+      }
+
+      candidates.push({
+        activityId,
+        distanceM,
+        durationSeconds,
+        startedAt: normalizeStartedAt(activity.startedAt),
+      });
+    }
+
+    candidates.sort(comparePersonalRecords);
+
+    return {
+      key: target.key,
+      label: target.label,
+      targetDistanceM: target.distanceM,
+      minDistanceM,
+      maxDistanceM,
+      record: candidates[0] ?? null,
+    };
+  });
+}

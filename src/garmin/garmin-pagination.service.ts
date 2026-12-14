@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { GarminAuthService } from './garmin-auth.service';
 import { GarminApiClient } from './garmin-api.client';
@@ -10,10 +9,7 @@ export class GarminPaginationService {
     private readonly apiClient: GarminApiClient,
   ) {}
 
-  async fetchAllActivities(
-    pageSize = 10,
-    maxPages = 100,
-  ): Promise<unknown[]> {
+  async fetchAllActivities(pageSize = 10, maxPages = 100): Promise<unknown[]> {
     if (!Number.isInteger(pageSize) || pageSize <= 0) {
       throw new Error('pageSize harus berupa integer > 0.');
     }

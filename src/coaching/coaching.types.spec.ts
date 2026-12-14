@@ -1,4 +1,3 @@
-
 import {
   COACHING_WORKOUT_TYPES,
   COACHING_DATA_STATUSES,
@@ -22,18 +21,12 @@ describe('Coaching contracts', () => {
   });
 
   it('should define coaching data statuses', () => {
-    expect(COACHING_DATA_STATUSES).toEqual([
-      'sufficient',
-      'insufficient',
-    ]);
+    expect(COACHING_DATA_STATUSES).toEqual(['sufficient', 'insufficient']);
   });
 
   it('should define observation codes and severities', () => {
     expect(COACHING_OBSERVATION_CODES).toHaveLength(9);
-    expect(COACHING_OBSERVATION_SEVERITIES).toEqual([
-      'info',
-      'warning',
-    ]);
+    expect(COACHING_OBSERVATION_SEVERITIES).toEqual(['info', 'warning']);
   });
 
   it('should define coaching limitation codes', () => {
@@ -41,11 +34,7 @@ describe('Coaching contracts', () => {
   });
 
   it('should define workout intensity levels', () => {
-    expect(WORKOUT_INTENSITY_LEVELS).toEqual([
-      'low',
-      'moderate',
-      'high',
-    ]);
+    expect(WORKOUT_INTENSITY_LEVELS).toEqual(['low', 'moderate', 'high']);
   });
 
   it('should define workout segment types', () => {
@@ -58,9 +47,6 @@ describe('Coaching contracts', () => {
   });
 
   it('should define recommendation validation severities', () => {
-    expect(RECOMMENDATION_VALIDATION_SEVERITIES).toEqual([
-      'warning',
-      'error',
-    ]);
+    expect(RECOMMENDATION_VALIDATION_SEVERITIES).toEqual(['warning', 'error']);
   });
 });

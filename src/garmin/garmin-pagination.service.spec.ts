@@ -1,4 +1,3 @@
-
 import { GarminPaginationService } from './garmin-pagination.service';
 import { GarminAuthService } from './garmin-auth.service';
 import { GarminApiClient } from './garmin-api.client';
@@ -17,9 +16,7 @@ describe('GarminPaginationService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    mockAuthService.obtainAccessToken.mockResolvedValue(
-      'mock-access-token',
-    );
+    mockAuthService.obtainAccessToken.mockResolvedValue('mock-access-token');
 
     service = new GarminPaginationService(
       mockAuthService as unknown as GarminAuthService,
@@ -31,10 +28,7 @@ describe('GarminPaginationService', () => {
     mockApiClient.fetchActivitiesWithToken
       .mockResolvedValueOnce(Array(10).fill({ activityId: 1 }))
       .mockResolvedValueOnce(Array(10).fill({ activityId: 2 }))
-      .mockResolvedValueOnce([
-        { activityId: 21 },
-        { activityId: 22 },
-      ]);
+      .mockResolvedValueOnce([{ activityId: 21 }, { activityId: 22 }]);
 
     const result = await service.fetchAllActivities(10, 100);
 
@@ -89,9 +83,7 @@ describe('GarminPaginationService', () => {
       activities: [],
     });
 
-    await expect(service.fetchAllActivities()).rejects.toThrow(
-      'bukan array',
-    );
+    await expect(service.fetchAllActivities()).rejects.toThrow('bukan array');
   });
 
   it('should reject when maximum pages are reached', async () => {

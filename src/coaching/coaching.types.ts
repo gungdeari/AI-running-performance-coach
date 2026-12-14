@@ -1,4 +1,3 @@
-
 import {
   COACHING_DATA_STATUSES,
   COACHING_LIMITATION_CODES,
@@ -17,11 +16,9 @@ import type {
   PersonalRecordResult,
 } from '../metrics/metrics.types';
 
-export type CoachingWorkoutType =
-  (typeof COACHING_WORKOUT_TYPES)[number];
+export type CoachingWorkoutType = (typeof COACHING_WORKOUT_TYPES)[number];
 
-export type CoachingDataStatus =
-  (typeof COACHING_DATA_STATUSES)[number];
+export type CoachingDataStatus = (typeof COACHING_DATA_STATUSES)[number];
 
 export type CoachingObservationCode =
   (typeof COACHING_OBSERVATION_CODES)[number];
@@ -29,14 +26,11 @@ export type CoachingObservationCode =
 export type CoachingObservationSeverity =
   (typeof COACHING_OBSERVATION_SEVERITIES)[number];
 
-export type CoachingLimitationCode =
-  (typeof COACHING_LIMITATION_CODES)[number];
+export type CoachingLimitationCode = (typeof COACHING_LIMITATION_CODES)[number];
 
-export type WorkoutIntensityLevel =
-  (typeof WORKOUT_INTENSITY_LEVELS)[number];
+export type WorkoutIntensityLevel = (typeof WORKOUT_INTENSITY_LEVELS)[number];
 
-export type WorkoutSegmentType =
-  (typeof WORKOUT_SEGMENT_TYPES)[number];
+export type WorkoutSegmentType = (typeof WORKOUT_SEGMENT_TYPES)[number];
 
 export type RecommendationValidationSeverity =
   (typeof RECOMMENDATION_VALIDATION_SEVERITIES)[number];
@@ -60,25 +54,13 @@ export type StrengthDayValue =
   | 'SATURDAY'
   | 'SUNDAY';
 
-export type StrengthIntensityValue =
-  | 'LOW'
-  | 'MODERATE'
-  | 'HIGH';
+export type StrengthIntensityValue = 'LOW' | 'MODERATE' | 'HIGH';
 
-export type EquipmentLevelValue =
-  | 'NONE'
-  | 'MINIMAL'
-  | 'FULL';
+export type EquipmentLevelValue = 'NONE' | 'MINIMAL' | 'FULL';
 
-export type ExerciseDifficultyValue =
-  | 'EASY'
-  | 'MODERATE'
-  | 'HARD';
+export type ExerciseDifficultyValue = 'EASY' | 'MODERATE' | 'HARD';
 
-export type StrengthExerciseTypeValue =
-  | 'STRENGTH'
-  | 'MOBILITY'
-  | 'STABILITY';
+export type StrengthExerciseTypeValue = 'STRENGTH' | 'MOBILITY' | 'STABILITY';
 
 export type StrengthTargetAreaValue =
   | 'GLUTES'
@@ -92,15 +74,10 @@ export type StrengthTargetAreaValue =
   | 'FULL_BODY';
 
 export type FeedbackWorkoutDifficulty =
-  | 'EASY'
-  | 'MODERATE'
-  | 'HARD'
-  | 'VERY_HARD';
+  'EASY' | 'MODERATE' | 'HARD' | 'VERY_HARD';
 
 export type FeedbackPerceivedResponse =
-  | 'BETTER_THAN_EXPECTED'
-  | 'AS_EXPECTED'
-  | 'WORSE_THAN_EXPECTED';
+  'BETTER_THAN_EXPECTED' | 'AS_EXPECTED' | 'WORSE_THAN_EXPECTED';
 
 export interface CoachingStrengthPreference {
   preferredDays: StrengthDayValue[];
@@ -228,9 +205,9 @@ export type CoachingRecommendationResult =
   | {
       status: 'approved';
       recommendation: CoachingRecommendation;
-  }
+    }
   | {
       status: 'rejected';
       prescription: WorkoutPrescription;
       validation: RecommendationValidationResult;
-  };
+    };

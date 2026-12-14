@@ -1,22 +1,15 @@
-
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { TrainingGoalsService } from '../goals/training-goals.service';
 
-import {
-  aggregateActivitiesByPeriod,
-} from '../metrics/metrics.aggregation';
+import { aggregateActivitiesByPeriod } from '../metrics/metrics.aggregation';
 
 import { comparePeriods } from '../metrics/metrics.comparison';
 
-import {
-  filterEligibleRunningActivities,
-} from '../metrics/metrics.eligibility';
+import { filterEligibleRunningActivities } from '../metrics/metrics.eligibility';
 
-import {
-  calculatePersonalRecords,
-} from '../metrics/metrics.personal-records';
+import { calculatePersonalRecords } from '../metrics/metrics.personal-records';
 
 import { getPeriodKey } from '../metrics/metrics.period';
 
@@ -25,17 +18,11 @@ import type {
   PersonalRecordActivityInput,
 } from '../metrics/metrics.types';
 
-import {
-  COACHING_MINIMUM_RECENT_ACTIVITIES,
-} from './coaching.constants';
+import { COACHING_MINIMUM_RECENT_ACTIVITIES } from './coaching.constants';
 
-import {
-  getCompatibleEquipmentLevels,
-} from '../strength/strength-exercise.rules';
+import { getCompatibleEquipmentLevels } from '../strength/strength-exercise.rules';
 
-import type {
-  ExerciseEquipmentLevelValue,
-} from '../strength/strength-exercise.types';
+import type { ExerciseEquipmentLevelValue } from '../strength/strength-exercise.types';
 
 import type {
   CoachingContext,
@@ -115,8 +102,7 @@ export class CoachingContextService {
       elevationGainM: record.elevationGainM,
     }));
 
-    const { eligibleActivities } =
-      filterEligibleRunningActivities(activities);
+    const { eligibleActivities } = filterEligibleRunningActivities(activities);
 
     const recentActivities = eligibleActivities.filter((activity) => {
       const startedAt = new Date(activity.startedAt as Date | string);
@@ -130,21 +116,16 @@ export class CoachingContextService {
     );
 
     const currentPeriod =
-      weeklyMetrics.find(
-        (period) => period.periodKey === completedWeekKey,
-      ) ?? null;
+      weeklyMetrics.find((period) => period.periodKey === completedWeekKey) ??
+      null;
 
     const previousPeriod =
-      weeklyMetrics.find(
-        (period) => period.periodKey === previousWeekKey,
-      ) ?? null;
+      weeklyMetrics.find((period) => period.periodKey === previousWeekKey) ??
+      null;
 
     const limitations: CoachingLimitation[] = [];
 
-    if (
-      recentActivities.length <
-      COACHING_MINIMUM_RECENT_ACTIVITIES
-    ) {
+    if (recentActivities.length < COACHING_MINIMUM_RECENT_ACTIVITIES) {
       limitations.push({
         code: 'insufficient_activity_history',
         description:
@@ -163,20 +144,14 @@ export class CoachingContextService {
     if (!recentActivities.some((activity) => activity.averageHr != null)) {
       limitations.push({
         code: 'missing_heart_rate_data',
-        description:
-          'Recent activities do not contain heart rate data.',
+        description: 'Recent activities do not contain heart rate data.',
       });
     }
 
-    if (
-      !recentActivities.some(
-        (activity) => activity.averageCadence != null,
-      )
-    ) {
+    if (!recentActivities.some((activity) => activity.averageCadence != null)) {
       limitations.push({
         code: 'missing_cadence_data',
-        description:
-          'Recent activities do not contain cadence data.',
+        description: 'Recent activities do not contain cadence data.',
       });
     }
 
@@ -188,8 +163,7 @@ export class CoachingContextService {
     );
 
     // Training goal context
-    const activeGoal =
-      await this.trainingGoalsService.getActiveGoal(userId);
+    const activeGoal = await this.trainingGoalsService.getActiveGoal(userId);
 
     const targetDistanceM =
       activeGoal?.targetDistanceM != null
@@ -203,11 +177,9 @@ export class CoachingContextService {
             targetDistanceM,
             targetTimeSeconds: activeGoal.targetTimeSeconds,
             targetPaceSecondsPerKm:
-              activeGoal.targetTimeSeconds != null &&
-              targetDistanceM > 0
+              activeGoal.targetTimeSeconds != null && targetDistanceM > 0
                 ? Math.round(
-                    activeGoal.targetTimeSeconds /
-                      (targetDistanceM / 1000),
+                    activeGoal.targetTimeSeconds / (targetDistanceM / 1000),
                   )
                 : null,
             eventName: activeGoal.eventName,
@@ -218,10 +190,7 @@ export class CoachingContextService {
     // Strength personalization and activity feedback context
     const recentActivityIds = recentActivities
       .map((activity) => activity.id)
-      .filter(
-        (id): id is string =>
-          typeof id === 'string' && id.length > 0,
-      );
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
 
     const [preference, feedback] = await Promise.all([
       this.prisma.strengthPreference.findUnique({
@@ -317,13 +286,11 @@ export class CoachingContextService {
         availableExercises,
       },
 
-      dataStatus:
-        limitations.some(
-          (limitation) =>
-            limitation.code === 'insufficient_activity_history',
-        )
-          ? 'insufficient'
-          : 'sufficient',
+      dataStatus: limitations.some(
+        (limitation) => limitation.code === 'insufficient_activity_history',
+      )
+        ? 'insufficient'
+        : 'sufficient',
 
       limitations,
     };

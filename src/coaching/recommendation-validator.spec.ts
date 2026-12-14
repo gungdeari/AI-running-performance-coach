@@ -4,15 +4,11 @@ import type {
   WorkoutPrescription,
 } from './coaching.types';
 
-import type {
-  PeriodMetrics,
-} from '../metrics/metrics.types';
+import type { PeriodMetrics } from '../metrics/metrics.types';
 
 import { generateWorkoutPrescription } from './workout-rules';
 
-import {
-  validateWorkoutPrescription,
-} from './recommendation-validator';
+import { validateWorkoutPrescription } from './recommendation-validator';
 
 function createPeriodMetrics(
   overrides: Partial<PeriodMetrics> = {},
@@ -106,10 +102,7 @@ function createFeedback(
 function createPrescription(
   workoutType: 'easy' | 'long_run' | 'strength_training' = 'easy',
 ): WorkoutPrescription {
-  return generateWorkoutPrescription(
-    createContext(),
-    workoutType,
-  );
+  return generateWorkoutPrescription(createContext(), workoutType);
 }
 
 describe('Recommendation Validator', () => {
@@ -150,10 +143,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.durationMinutes = Number.NaN;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -167,10 +157,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription('long_run');
       prescription.distanceKm = Number.POSITIVE_INFINITY;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -186,10 +173,7 @@ describe('Recommendation Validator', () => {
       prescription.segments[0].durationMinutes = null;
       prescription.segments[0].distanceKm = null;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -204,10 +188,7 @@ describe('Recommendation Validator', () => {
 
       prescription.distanceKm = 10;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -220,14 +201,9 @@ describe('Recommendation Validator', () => {
     it('should reject an unsupported rationale code', () => {
       const prescription = createPrescription();
 
-      prescription.rationaleObservationCodes = [
-        'unsupported_code' as never,
-      ];
+      prescription.rationaleObservationCodes = ['unsupported_code' as never];
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -265,10 +241,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.title = '   ';
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -283,10 +256,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.objective = '';
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -301,10 +271,7 @@ describe('Recommendation Validator', () => {
       prescription.durationMinutes = null;
       prescription.distanceKm = null;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -322,10 +289,7 @@ describe('Recommendation Validator', () => {
         (segment) => segment.type !== 'warmup',
       );
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -340,10 +304,7 @@ describe('Recommendation Validator', () => {
 
       prescription.segments[0].durationMinutes = 0;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -358,10 +319,7 @@ describe('Recommendation Validator', () => {
 
       prescription.segments[0].durationMinutes = 10;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -377,10 +335,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.intensity = 'high';
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -405,10 +360,7 @@ describe('Recommendation Validator', () => {
 
       mainSegment.distanceKm = 9;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -425,10 +377,7 @@ describe('Recommendation Validator', () => {
         dataStatus: 'insufficient',
       });
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        context,
-      );
+      const result = validateWorkoutPrescription(prescription, context);
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -442,10 +391,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription('strength_training');
       prescription.intensity = 'high';
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -459,9 +405,7 @@ describe('Recommendation Validator', () => {
       const context = createContext({
         strength: {
           preference: null,
-          feedback: [
-            createFeedback({ legFatigue: 4 }),
-          ],
+          feedback: [createFeedback({ legFatigue: 4 })],
           availableExercises: [],
         },
       });
@@ -471,10 +415,7 @@ describe('Recommendation Validator', () => {
         'strength_training',
       );
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        context,
-      );
+      const result = validateWorkoutPrescription(prescription, context);
 
       expect(result.valid).toBe(true);
       expect(result.issues).toHaveLength(0);
@@ -484,19 +425,14 @@ describe('Recommendation Validator', () => {
       const context = createContext({
         strength: {
           preference: null,
-          feedback: [
-            createFeedback({ legFatigue: 4 }),
-          ],
+          feedback: [createFeedback({ legFatigue: 4 })],
           availableExercises: [],
         },
       });
 
       const prescription = createPrescription('strength_training');
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        context,
-      );
+      const result = validateWorkoutPrescription(prescription, context);
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -510,9 +446,7 @@ describe('Recommendation Validator', () => {
       const context = createContext({
         strength: {
           preference: null,
-          feedback: [
-            createFeedback({ legFatigue: 4 }),
-          ],
+          feedback: [createFeedback({ legFatigue: 4 })],
           availableExercises: [],
         },
       });
@@ -524,10 +458,7 @@ describe('Recommendation Validator', () => {
 
       prescription.rationaleObservationCodes = [];
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        context,
-      );
+      const result = validateWorkoutPrescription(prescription, context);
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -541,9 +472,7 @@ describe('Recommendation Validator', () => {
       const context = createContext({
         strength: {
           preference: null,
-          feedback: [
-            createFeedback({ rpe: 8 }),
-          ],
+          feedback: [createFeedback({ rpe: 8 })],
           availableExercises: [],
         },
       });
@@ -551,10 +480,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.intensity = 'high';
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        context,
-      );
+      const result = validateWorkoutPrescription(prescription, context);
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -570,10 +496,7 @@ describe('Recommendation Validator', () => {
       const prescription = createPrescription();
       prescription.segments[0].distanceKm = 1;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -586,10 +509,7 @@ describe('Recommendation Validator', () => {
       prescription.segments[0].durationMinutes = null;
       prescription.segments[0].distanceKm = 1;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -604,10 +524,7 @@ describe('Recommendation Validator', () => {
       prescription.segments[0].durationMinutes = null;
       prescription.segments[0].distanceKm = 1;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -630,10 +547,7 @@ describe('Recommendation Validator', () => {
       mainSegment.distanceKm = null;
       mainSegment.durationMinutes = 20;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(
@@ -648,10 +562,7 @@ describe('Recommendation Validator', () => {
       prescription.segments[0].durationMinutes = null;
       prescription.segments[0].distanceKm = 1;
 
-      const result = validateWorkoutPrescription(
-        prescription,
-        createContext(),
-      );
+      const result = validateWorkoutPrescription(prescription, createContext());
 
       expect(result.valid).toBe(false);
       expect(result.issues).toContainEqual(

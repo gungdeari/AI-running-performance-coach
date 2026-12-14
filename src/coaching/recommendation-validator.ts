@@ -1,4 +1,3 @@
-
 import {
   COACHING_MINIMUM_RECENT_ACTIVITIES,
   COACHING_OBSERVATION_CODES,
@@ -21,8 +20,7 @@ const ADAPTIVE_STRENGTH_CODES = [
   'worse_than_expected',
 ] as const;
 
-type AdaptiveStrengthCode =
-  (typeof ADAPTIVE_STRENGTH_CODES)[number];
+type AdaptiveStrengthCode = (typeof ADAPTIVE_STRENGTH_CODES)[number];
 
 function isPositiveFinite(value: number): boolean {
   return Number.isFinite(value) && value > 0;
@@ -40,9 +38,7 @@ function addIssue(
   });
 }
 
-function getFeedback(
-  context: CoachingContext,
-): CoachingActivityFeedback[] {
+function getFeedback(context: CoachingContext): CoachingActivityFeedback[] {
   return context.strength?.feedback ?? [];
 }
 
@@ -76,8 +72,7 @@ function getExpectedStrengthAdaptations(
   );
 
   const hasWorseResponse = feedback.some(
-    (item) =>
-      item.perceivedResponse === 'WORSE_THAN_EXPECTED',
+    (item) => item.perceivedResponse === 'WORSE_THAN_EXPECTED',
   );
 
   const expectedCodes: AdaptiveStrengthCode[] = [];
@@ -131,10 +126,7 @@ function validatePrescriptionFields(
     );
   }
 
-  if (
-    prescription.durationMinutes == null &&
-    prescription.distanceKm == null
-  ) {
+  if (prescription.durationMinutes == null && prescription.distanceKm == null) {
     addIssue(
       issues,
       'missing_workout_target',
@@ -148,7 +140,11 @@ function validatePrescriptionFields(
   }
 
   if (prescription.segments.length === 0) {
-    addIssue(issues, 'empty_segments', 'Workout must contain at least one segment.');
+    addIssue(
+      issues,
+      'empty_segments',
+      'Workout must contain at least one segment.',
+    );
     return;
   }
 
@@ -156,9 +152,7 @@ function validatePrescriptionFields(
 
   for (const requiredType of requiredSegmentTypes) {
     if (
-      !prescription.segments.some(
-        (segment) => segment.type === requiredType,
-      )
+      !prescription.segments.some((segment) => segment.type === requiredType)
     ) {
       addIssue(
         issues,
@@ -188,10 +182,7 @@ function validatePrescriptionFields(
       );
     }
 
-    if (
-      segment.distanceKm != null &&
-      !isPositiveFinite(segment.distanceKm)
-    ) {
+    if (segment.distanceKm != null && !isPositiveFinite(segment.distanceKm)) {
       addIssue(
         issues,
         'invalid_segment_distance',
@@ -213,9 +204,7 @@ function validatePrescriptionFields(
 
   if (
     prescription.durationMinutes != null &&
-    prescription.segments.every(
-      (segment) => segment.durationMinutes != null,
-    )
+    prescription.segments.every((segment) => segment.durationMinutes != null)
   ) {
     const totalDuration = prescription.segments.reduce(
       (total, segment) => total + (segment.durationMinutes ?? 0),
@@ -256,11 +245,7 @@ function validatePrescriptionFields(
   }
 
   for (const code of prescription.rationaleObservationCodes) {
-    if (
-      !COACHING_OBSERVATION_CODES.some(
-        (validCode) => validCode === code,
-      )
-    ) {
+    if (!COACHING_OBSERVATION_CODES.some((validCode) => validCode === code)) {
       addIssue(
         issues,
         'invalid_rationale_code',
@@ -299,8 +284,7 @@ function validateWorkoutType(
       if (
         prescription.segments.some(
           (segment) =>
-            segment.durationMinutes == null ||
-            segment.distanceKm != null,
+            segment.durationMinutes == null || segment.distanceKm != null,
         )
       ) {
         addIssue(
@@ -356,8 +340,7 @@ function validateWorkoutType(
       if (
         nonMainSegments.some(
           (segment) =>
-            segment.durationMinutes == null ||
-            segment.distanceKm != null,
+            segment.durationMinutes == null || segment.distanceKm != null,
         )
       ) {
         addIssue(
@@ -367,13 +350,11 @@ function validateWorkoutType(
         );
       }
 
-      const baseline =
-        context.currentPeriod?.longestRunDistanceKm;
+      const baseline = context.currentPeriod?.longestRunDistanceKm;
 
       if (
         context.dataStatus !== 'sufficient' ||
-        context.activities.length <
-          COACHING_MINIMUM_RECENT_ACTIVITIES ||
+        context.activities.length < COACHING_MINIMUM_RECENT_ACTIVITIES ||
         baseline == null ||
         !isPositiveFinite(baseline)
       ) {
@@ -393,9 +374,7 @@ function validateWorkoutType(
         );
       }
 
-      if (
-        !prescription.rationaleObservationCodes.includes('long_run')
-      ) {
+      if (!prescription.rationaleObservationCodes.includes('long_run')) {
         addIssue(
           issues,
           'missing_long_run_rationale',
@@ -407,8 +386,7 @@ function validateWorkoutType(
     }
 
     case 'strength_training': {
-      const expectedAdaptations =
-        getExpectedStrengthAdaptations(context);
+      const expectedAdaptations = getExpectedStrengthAdaptations(context);
 
       const expectedIntensity =
         expectedAdaptations.length > 0 ? 'low' : 'moderate';
@@ -460,8 +438,7 @@ function validateWorkoutType(
       if (
         prescription.segments.some(
           (segment) =>
-            segment.durationMinutes == null ||
-            segment.distanceKm != null,
+            segment.durationMinutes == null || segment.distanceKm != null,
         )
       ) {
         addIssue(
@@ -501,10 +478,7 @@ export function validateWorkoutPrescription(
   validatePrescriptionFields(prescription, issues);
   validateWorkoutType(prescription, context, issues);
 
-  if (
-    prescription.intensity === 'high' &&
-    hasHighRpe(context)
-  ) {
+  if (prescription.intensity === 'high' && hasHighRpe(context)) {
     addIssue(
       issues,
       'high_rpe_intensity_block',

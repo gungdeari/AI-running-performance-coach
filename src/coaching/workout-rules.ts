@@ -1,6 +1,4 @@
-import {
-  COACHING_MINIMUM_RECENT_ACTIVITIES,
-} from './coaching.constants';
+import { COACHING_MINIMUM_RECENT_ACTIVITIES } from './coaching.constants';
 
 import type {
   CoachingContext,
@@ -13,15 +11,11 @@ import type {
 const HIGH_RPE_THRESHOLD = 8;
 const HIGH_LEG_FATIGUE_THRESHOLD = 4;
 
-function getFeedback(
-  context: CoachingContext,
-): CoachingActivityFeedback[] {
+function getFeedback(context: CoachingContext): CoachingActivityFeedback[] {
   return context.strength?.feedback ?? [];
 }
 
-function hasHighLegFatigue(
-  feedback: CoachingActivityFeedback[],
-): boolean {
+function hasHighLegFatigue(feedback: CoachingActivityFeedback[]): boolean {
   return feedback.some(
     (item) =>
       typeof item.legFatigue === 'number' &&
@@ -45,14 +39,11 @@ function hasWorseThanExpectedResponse(
   feedback: CoachingActivityFeedback[],
 ): boolean {
   return feedback.some(
-    (item) =>
-      item.perceivedResponse === 'WORSE_THAN_EXPECTED',
+    (item) => item.perceivedResponse === 'WORSE_THAN_EXPECTED',
   );
 }
 
-function hasHighRpe(
-  feedback: CoachingActivityFeedback[],
-): boolean {
+function hasHighRpe(feedback: CoachingActivityFeedback[]): boolean {
   return feedback.some(
     (item) =>
       typeof item.rpe === 'number' &&
@@ -66,30 +57,26 @@ function createEasyWorkout(): WorkoutPrescription {
   return {
     workoutType: 'easy',
     title: 'Easy Run',
-    objective:
-      'Maintain running consistency with a comfortable effort.',
+    objective: 'Maintain running consistency with a comfortable effort.',
     intensity: 'low',
     durationMinutes: 30,
     distanceKm: null,
     segments: [
       {
         type: 'warmup',
-        description:
-          'Start with gentle walking and easy movement.',
+        description: 'Start with gentle walking and easy movement.',
         durationMinutes: 5,
         distanceKm: null,
       },
       {
         type: 'main',
-        description:
-          'Run at a comfortable, conversational effort.',
+        description: 'Run at a comfortable, conversational effort.',
         durationMinutes: 20,
         distanceKm: null,
       },
       {
         type: 'cooldown',
-        description:
-          'Finish with easy walking.',
+        description: 'Finish with easy walking.',
         durationMinutes: 5,
         distanceKm: null,
       },
@@ -98,12 +85,9 @@ function createEasyWorkout(): WorkoutPrescription {
   };
 }
 
-function canRecommendLongRun(
-  context: CoachingContext,
-): boolean {
+function canRecommendLongRun(context: CoachingContext): boolean {
   const hasEnoughActivities =
-    context.activities.length >=
-    COACHING_MINIMUM_RECENT_ACTIVITIES;
+    context.activities.length >= COACHING_MINIMUM_RECENT_ACTIVITIES;
 
   const hasEstablishedBaseline =
     context.currentPeriod?.longestRunDistanceKm != null &&
@@ -116,35 +100,28 @@ function canRecommendLongRun(
   );
 }
 
-function createLongRunWorkout(
-  context: CoachingContext,
-): WorkoutPrescription {
-  const baselineDistance =
-    context.currentPeriod?.longestRunDistanceKm;
+function createLongRunWorkout(context: CoachingContext): WorkoutPrescription {
+  const baselineDistance = context.currentPeriod?.longestRunDistanceKm;
 
   if (
     baselineDistance == null ||
     !Number.isFinite(baselineDistance) ||
     baselineDistance <= 0
   ) {
-    throw new RangeError(
-      'A valid long-run baseline is required.',
-    );
+    throw new RangeError('A valid long-run baseline is required.');
   }
 
   return {
     workoutType: 'long_run',
     title: 'Long Run',
-    objective:
-      'Maintain the established long-run distance baseline.',
+    objective: 'Maintain the established long-run distance baseline.',
     intensity: 'low',
     durationMinutes: null,
     distanceKm: baselineDistance,
     segments: [
       {
         type: 'warmup',
-        description:
-          'Start with gentle walking and easy movement.',
+        description: 'Start with gentle walking and easy movement.',
         durationMinutes: 5,
         distanceKm: null,
       },
@@ -157,8 +134,7 @@ function createLongRunWorkout(
       },
       {
         type: 'cooldown',
-        description:
-          'Finish with easy walking.',
+        description: 'Finish with easy walking.',
         durationMinutes: 5,
         distanceKm: null,
       },
@@ -167,20 +143,15 @@ function createLongRunWorkout(
   };
 }
 
-function createStrengthWorkout(
-  context: CoachingContext,
-): WorkoutPrescription {
+function createStrengthWorkout(context: CoachingContext): WorkoutPrescription {
   const feedback = getFeedback(context);
 
   const highLegFatigue = hasHighLegFatigue(feedback);
   const highDifficulty = hasHighWorkoutDifficulty(feedback);
-  const worseThanExpected =
-    hasWorseThanExpectedResponse(feedback);
+  const worseThanExpected = hasWorseThanExpectedResponse(feedback);
 
   const requiresConservativeWorkout =
-    highLegFatigue ||
-    highDifficulty ||
-    worseThanExpected;
+    highLegFatigue || highDifficulty || worseThanExpected;
 
   const rationaleObservationCodes: CoachingObservationCode[] = [];
 
@@ -189,15 +160,11 @@ function createStrengthWorkout(
   }
 
   if (highDifficulty) {
-    rationaleObservationCodes.push(
-      'high_workout_difficulty',
-    );
+    rationaleObservationCodes.push('high_workout_difficulty');
   }
 
   if (worseThanExpected) {
-    rationaleObservationCodes.push(
-      'worse_than_expected',
-    );
+    rationaleObservationCodes.push('worse_than_expected');
   }
 
   return {
@@ -208,18 +175,13 @@ function createStrengthWorkout(
     objective: requiresConservativeWorkout
       ? 'Maintain strength with a reduced training load and comfortable effort.'
       : 'Support general running strength with a moderate bodyweight session.',
-    intensity: requiresConservativeWorkout
-      ? 'low'
-      : 'moderate',
-    durationMinutes: requiresConservativeWorkout
-      ? 20
-      : 25,
+    intensity: requiresConservativeWorkout ? 'low' : 'moderate',
+    durationMinutes: requiresConservativeWorkout ? 20 : 25,
     distanceKm: null,
     segments: [
       {
         type: 'warmup',
-        description:
-          'Perform gentle mobility and dynamic movements.',
+        description: 'Perform gentle mobility and dynamic movements.',
         durationMinutes: 5,
         distanceKm: null,
       },
@@ -228,15 +190,12 @@ function createStrengthWorkout(
         description: requiresConservativeWorkout
           ? 'Perform gentle bodyweight movements with controlled, comfortable effort. Avoid pushing through fatigue.'
           : 'Perform controlled bodyweight exercises with comfortable effort.',
-        durationMinutes: requiresConservativeWorkout
-          ? 10
-          : 15,
+        durationMinutes: requiresConservativeWorkout ? 10 : 15,
         distanceKm: null,
       },
       {
         type: 'cooldown',
-        description:
-          'Finish with gentle mobility.',
+        description: 'Finish with gentle mobility.',
         durationMinutes: 5,
         distanceKm: null,
       },
@@ -281,8 +240,6 @@ export function generateWorkoutPrescription(
       );
 
     default:
-      throw new RangeError(
-        `Unsupported workout type: ${String(workoutType)}`,
-      );
+      throw new RangeError(`Unsupported workout type: ${String(workoutType)}`);
   }
 }

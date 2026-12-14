@@ -10,15 +10,9 @@ export const COACHING_WORKOUT_TYPES = [
   'strength_training',
 ] as const;
 
-export const COACHING_DATA_STATUSES = [
-  'sufficient',
-  'insufficient',
-] as const;
+export const COACHING_DATA_STATUSES = ['sufficient', 'insufficient'] as const;
 
-export const COACHING_OBSERVATION_SEVERITIES = [
-  'info',
-  'warning',
-] as const;
+export const COACHING_OBSERVATION_SEVERITIES = ['info', 'warning'] as const;
 
 export const COACHING_OBSERVATION_CODES = [
   'volume_trend',
@@ -40,11 +34,7 @@ export const COACHING_LIMITATION_CODES = [
   'missing_previous_period',
 ] as const;
 
-export const WORKOUT_INTENSITY_LEVELS = [
-  'low',
-  'moderate',
-  'high',
-] as const;
+export const WORKOUT_INTENSITY_LEVELS = ['low', 'moderate', 'high'] as const;
 
 export const WORKOUT_SEGMENT_TYPES = [
   'warmup',

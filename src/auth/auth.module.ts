@@ -8,20 +8,15 @@ import { LoginRateLimitGuard } from '../common/guards/login-rate-limit.guard';
 import { RateLimiterService } from '../common/security/rate-limiter.service';
 
 @Module({
-    imports: [PrismaModule],
-    controllers: [AuthController],
-    providers: [
-        AuthService,
-        AuthSessionGuard,
-        CsrfGuard,
-        LoginRateLimitGuard,
-        RateLimiterService,
-    ],
-    exports: [
-        AuthService,
-        AuthSessionGuard,
-        CsrfGuard,
-        RateLimiterService,
-    ],
+  imports: [PrismaModule],
+  controllers: [AuthController],
+  providers: [
+    AuthService,
+    AuthSessionGuard,
+    CsrfGuard,
+    LoginRateLimitGuard,
+    RateLimiterService,
+  ],
+  exports: [AuthService, AuthSessionGuard, CsrfGuard, RateLimiterService],
 })
 export class AuthModule {}

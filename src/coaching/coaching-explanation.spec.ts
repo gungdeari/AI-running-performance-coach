@@ -1,12 +1,6 @@
+import { buildCoachingExplanation } from './coaching-explanation';
 
-import {
-  buildCoachingExplanation,
-} from './coaching-explanation';
-
-import type {
-  TrainingAnalysis,
-  WorkoutPrescription,
-} from './coaching.types';
+import type { TrainingAnalysis, WorkoutPrescription } from './coaching.types';
 
 function createAnalysis(): TrainingAnalysis {
   return {
@@ -87,8 +81,7 @@ describe('Coaching Explanation', () => {
     analysis.observations.push({
       code: 'high_leg_fatigue',
       severity: 'warning',
-      summary:
-        '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+      summary: '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
       evidence: [
         {
           metric: 'high_leg_fatigue_activity_count',
@@ -108,19 +101,14 @@ describe('Coaching Explanation', () => {
       rationaleObservationCodes: ['high_leg_fatigue'],
     };
 
-    const result = buildCoachingExplanation(
-      analysis,
-      prescription,
-    );
+    const result = buildCoachingExplanation(analysis, prescription);
 
     expect(result.rationale).toContain(
       '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
     );
 
     expect(result.rationale).toContainEqual(
-      expect.stringContaining(
-        'Intensitas strength ditetapkan rendah',
-      ),
+      expect.stringContaining('Intensitas strength ditetapkan rendah'),
     );
   });
 
@@ -130,8 +118,7 @@ describe('Coaching Explanation', () => {
     analysis.observations.push({
       code: 'high_leg_fatigue',
       severity: 'warning',
-      summary:
-        '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
+      summary: '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
       evidence: [
         {
           metric: 'high_leg_fatigue_activity_count',
@@ -149,19 +136,14 @@ describe('Coaching Explanation', () => {
       rationaleObservationCodes: ['consistency'],
     };
 
-    const result = buildCoachingExplanation(
-      analysis,
-      prescription,
-    );
+    const result = buildCoachingExplanation(analysis, prescription);
 
     expect(result.rationale).not.toContain(
       '2 aktivitas menunjukkan leg fatigue tinggi (4–5).',
     );
 
     expect(result.rationale).not.toContainEqual(
-      expect.stringContaining(
-        'Intensitas strength ditetapkan rendah',
-      ),
+      expect.stringContaining('Intensitas strength ditetapkan rendah'),
     );
   });
 
@@ -194,15 +176,9 @@ describe('Coaching Explanation', () => {
 
   it('should preserve the order of rationale observation codes', () => {
     const prescription = createPrescription();
-    prescription.rationaleObservationCodes = [
-      'pace_trend',
-      'consistency',
-    ];
+    prescription.rationaleObservationCodes = ['pace_trend', 'consistency'];
 
-    const result = buildCoachingExplanation(
-      createAnalysis(),
-      prescription,
-    );
+    const result = buildCoachingExplanation(createAnalysis(), prescription);
 
     expect(result.rationale[0]).toBe(
       'Rata-rata pace lebih cepat dibanding periode sebelumnya.',
@@ -217,14 +193,9 @@ describe('Coaching Explanation', () => {
     const prescription = createPrescription();
     prescription.rationaleObservationCodes = [];
 
-    const result = buildCoachingExplanation(
-      createAnalysis(),
-      prescription,
-    );
+    const result = buildCoachingExplanation(createAnalysis(), prescription);
 
-    expect(result.rationale[0]).toContain(
-      'Belum ada observasi latihan',
-    );
+    expect(result.rationale[0]).toContain('Belum ada observasi latihan');
   });
 
   it('should explain workout segments', () => {
@@ -237,13 +208,9 @@ describe('Coaching Explanation', () => {
       'warmup: Jalan cepat dan jogging ringan.',
     );
 
-    expect(result.rationale).toContain(
-      'main: Lari dengan intensitas nyaman.',
-    );
+    expect(result.rationale).toContain('main: Lari dengan intensitas nyaman.');
 
-    expect(result.rationale).toContain(
-      'cooldown: Jalan santai.',
-    );
+    expect(result.rationale).toContain('cooldown: Jalan santai.');
   });
 
   it('should preserve analysis limitations', () => {
@@ -268,10 +235,7 @@ describe('Coaching Explanation', () => {
       rationaleObservationCodes: ['consistency'],
     };
 
-    const result = buildCoachingExplanation(
-      createAnalysis(),
-      prescription,
-    );
+    const result = buildCoachingExplanation(createAnalysis(), prescription);
 
     expect(result.summary).toContain('8.0 km');
   });

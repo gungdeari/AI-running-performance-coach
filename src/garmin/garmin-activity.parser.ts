@@ -1,4 +1,3 @@
-
 import { isGarminActivityPayload } from './garmin-activity.validator';
 import { normalizeGarminActivity } from './garmin-activity.normalizer';
 import { ActivityDto } from './garmin.types';

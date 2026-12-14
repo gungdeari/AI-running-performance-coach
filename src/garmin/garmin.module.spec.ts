@@ -25,24 +25,18 @@ describe('GarminModule', () => {
       })
       .compile();
 
-    expect(moduleRef.get(GarminAuthService)).toBeInstanceOf(
-      GarminAuthService,
+    expect(moduleRef.get(GarminAuthService)).toBeInstanceOf(GarminAuthService);
+
+    expect(moduleRef.get(GarminApiClient)).toBeInstanceOf(GarminApiClient);
+
+    expect(moduleRef.get(GarminPaginationService)).toBeInstanceOf(
+      GarminPaginationService,
     );
 
-    expect(moduleRef.get(GarminApiClient)).toBeInstanceOf(
-      GarminApiClient,
-    );
+    expect(moduleRef.get(GarminSyncService)).toBeInstanceOf(GarminSyncService);
 
-    expect(moduleRef.get(GarminPaginationService),).toBeInstanceOf(
-      GarminPaginationService
-    );
-
-    expect(moduleRef.get(GarminSyncService),).toBeInstanceOf(
-      GarminSyncService
-    );
-
-    expect(moduleRef.get(ActivityPersistenceService),).toBeInstanceOf(
-      ActivityPersistenceService
+    expect(moduleRef.get(ActivityPersistenceService)).toBeInstanceOf(
+      ActivityPersistenceService,
     );
 
     await moduleRef.close();

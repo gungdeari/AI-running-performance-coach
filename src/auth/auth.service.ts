@@ -57,10 +57,7 @@ export class AuthService {
     let passwordValid = false;
 
     try {
-      passwordValid = await argon2.verify(
-        config.passwordHash,
-        password,
-      );
+      passwordValid = await argon2.verify(config.passwordHash, password);
     } catch {
       // Invalid or malformed password hash.
     }
@@ -136,7 +133,6 @@ export class AuthService {
     return session.user;
   }
 
-
   async validateSessionContext(
     token: string,
   ): Promise<AuthenticatedSession | null> {
@@ -191,10 +187,7 @@ export class AuthService {
 
     const suppliedHash = this.hashToken(csrfToken);
 
-    return this.safeCompare(
-      suppliedHash,
-      session.csrfTokenHash,
-    );
+    return this.safeCompare(suppliedHash, session.csrfTokenHash);
   }
 
   async logout(token?: string): Promise<void> {

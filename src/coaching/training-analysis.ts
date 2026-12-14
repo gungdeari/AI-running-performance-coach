@@ -173,9 +173,7 @@ function analyzePaceTrend(
   };
 }
 
-function analyzeLongRun(
-  context: CoachingContext,
-): TrainingObservation | null {
+function analyzeLongRun(context: CoachingContext): TrainingObservation | null {
   const comparison = context.periodComparison?.longestRunDistanceKm;
 
   if (!comparison) return null;
@@ -216,11 +214,7 @@ function analyzePersonalRecords(
   const start = Date.parse(startDate);
   const end = Date.parse(endDate);
 
-  if (
-    !Number.isFinite(start) ||
-    !Number.isFinite(end) ||
-    end < start
-  ) {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
     throw new RangeError('Invalid coaching analysis window');
   }
 
@@ -239,16 +233,20 @@ function analyzePersonalRecords(
       return [];
     }
 
-    return [{
-      code: 'personal_record' as const,
-      severity: 'info' as const,
-      summary: `Personal best ${item.label} tercatat dalam periode analisis: ${formatDuration(record.durationSeconds)}.`,
-      evidence: [{
-        metric: `personal_record_${item.key}`,
-        currentValue: record.durationSeconds,
-        unit: 'seconds',
-      }],
-    }];
+    return [
+      {
+        code: 'personal_record' as const,
+        severity: 'info' as const,
+        summary: `Personal best ${item.label} tercatat dalam periode analisis: ${formatDuration(record.durationSeconds)}.`,
+        evidence: [
+          {
+            metric: `personal_record_${item.key}`,
+            currentValue: record.durationSeconds,
+            unit: 'seconds',
+          },
+        ],
+      },
+    ];
   });
 }
 
@@ -323,12 +321,9 @@ function analyzeHighRpe(
 function analyzeHighLegFatigue(
   feedback: CoachingActivityFeedback[],
 ): TrainingObservation | null {
-  const highFatigueFeedback = getValidLegFatigueFeedback(
-    feedback,
-  ).filter(
+  const highFatigueFeedback = getValidLegFatigueFeedback(feedback).filter(
     (item) =>
-      item.legFatigue !== null &&
-      item.legFatigue >= HIGH_LEG_FATIGUE_THRESHOLD,
+      item.legFatigue !== null && item.legFatigue >= HIGH_LEG_FATIGUE_THRESHOLD,
   );
 
   if (highFatigueFeedback.length === 0) return null;
@@ -406,8 +401,7 @@ function analyzeWorseThanExpected(
   return {
     code: 'worse_than_expected',
     severity: 'warning',
-    summary:
-      `${worseFeedback.length} aktivitas dirasakan lebih berat atau memberikan respons yang lebih buruk dari perkiraan.`,
+    summary: `${worseFeedback.length} aktivitas dirasakan lebih berat atau memberikan respons yang lebih buruk dari perkiraan.`,
     evidence: [
       createFeedbackCountEvidence(
         'worse_than_expected_activity_count',
@@ -416,7 +410,6 @@ function analyzeWorseThanExpected(
     ],
   };
 }
-
 
 function analyzeActivityFeedback(
   context: CoachingContext,
@@ -440,9 +433,7 @@ function analyzeActivityFeedback(
   return observations;
 }
 
-export function analyzeTraining(
-  context: CoachingContext,
-): TrainingAnalysis {
+export function analyzeTraining(context: CoachingContext): TrainingAnalysis {
   const observations: TrainingObservation[] = [];
 
   const volume = analyzeVolumeTrend(context);

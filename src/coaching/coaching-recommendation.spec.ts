@@ -1,7 +1,4 @@
-import type {
-  CoachingContext,
-  WorkoutPrescription,
-} from './coaching.types';
+import type { CoachingContext, WorkoutPrescription } from './coaching.types';
 
 import type { PeriodMetrics } from '../metrics/metrics.types';
 
@@ -84,11 +81,7 @@ function createContext(
 
 describe('Coaching Recommendation Orchestration', () => {
   describe('Approved recommendations', () => {
-    it.each([
-      'easy',
-      'long_run',
-      'strength_training',
-    ] as const)(
+    it.each(['easy', 'long_run', 'strength_training'] as const)(
       'should generate an approved %s recommendation',
       (workoutType) => {
         const result = generateCoachingRecommendation(
@@ -102,14 +95,13 @@ describe('Coaching Recommendation Orchestration', () => {
           throw new Error('Expected an approved recommendation.');
         }
 
-        expect(result.recommendation.prescription.workoutType)
-          .toBe(workoutType);
+        expect(result.recommendation.prescription.workoutType).toBe(
+          workoutType,
+        );
 
         expect(result.recommendation.validation.valid).toBe(true);
 
-        expect(
-          result.recommendation.explanation.summary,
-        ).toBeTruthy();
+        expect(result.recommendation.explanation.summary).toBeTruthy();
       },
     );
 
@@ -126,15 +118,13 @@ describe('Coaching Recommendation Orchestration', () => {
         throw new Error('Expected an approved recommendation.');
       }
 
-      expect(result.recommendation.prescription.workoutType)
-        .toBe('easy');
+      expect(result.recommendation.prescription.workoutType).toBe('easy');
 
-      expect(result.recommendation.explanation.limitations)
-        .toEqual(
-          createContext({
-            dataStatus: 'insufficient',
-          }).limitations,
-        );
+      expect(result.recommendation.explanation.limitations).toEqual(
+        createContext({
+          dataStatus: 'insufficient',
+        }).limitations,
+      );
     });
   });
 
@@ -187,10 +177,7 @@ describe('Coaching Recommendation Orchestration', () => {
       'should propagate the existing unsupported %s rule',
       (workoutType) => {
         expect(() =>
-          generateCoachingRecommendation(
-            createContext(),
-            workoutType,
-          ),
+          generateCoachingRecommendation(createContext(), workoutType),
         ).toThrow(RangeError);
       },
     );

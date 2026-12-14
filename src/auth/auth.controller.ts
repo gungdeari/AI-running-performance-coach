@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -59,10 +58,7 @@ export class AuthController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.login(
-      dto.username,
-      dto.password,
-    );
+    const result = await this.authService.login(dto.username, dto.password);
 
     const maxAge = result.expiresAt.getTime() - Date.now();
 
@@ -92,21 +88,16 @@ export class AuthController {
       token ? decodeURIComponent(token) : undefined,
     );
 
-    response.clearCookie(
-      this.getCookieName(),
-      this.getCookieOptions(),
-    );
+    response.clearCookie(this.getCookieName(), this.getCookieOptions());
 
     return {
-      success: true,
+      loggedOut: true,
     };
   }
 
   @Get('me')
   @UseGuards(AuthSessionGuard)
-  getCurrentUser(
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
+  getCurrentUser(@CurrentUser() user: AuthenticatedUser) {
     return {
       user,
     };

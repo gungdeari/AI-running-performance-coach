@@ -1,13 +1,10 @@
-
 import type {
   CoachingExplanation,
   TrainingAnalysis,
   WorkoutPrescription,
 } from './coaching.types';
 
-function formatTarget(
-  prescription: WorkoutPrescription,
-): string {
+function formatTarget(prescription: WorkoutPrescription): string {
   if (prescription.durationMinutes != null) {
     return `${prescription.durationMinutes} menit`;
   }
@@ -19,9 +16,7 @@ function formatTarget(
   return 'target belum tersedia';
 }
 
-function formatIntensity(
-  intensity: WorkoutPrescription['intensity'],
-): string {
+function formatIntensity(intensity: WorkoutPrescription['intensity']): string {
   switch (intensity) {
     case 'low':
       return 'rendah';
@@ -31,7 +26,6 @@ function formatIntensity(
       return 'tinggi';
   }
 }
-
 
 function buildStrengthAdaptationExplanation(
   analysis: TrainingAnalysis,
@@ -54,9 +48,8 @@ function buildStrengthAdaptationExplanation(
     .filter(
       (observation) =>
         adaptationCodes.includes(
-          observation.code as typeof adaptationCodes[number],
-        ) &&
-        prescription.rationaleObservationCodes.includes(observation.code),
+          observation.code as (typeof adaptationCodes)[number],
+        ) && prescription.rationaleObservationCodes.includes(observation.code),
     )
     .map((observation) => observation.summary);
 
@@ -101,14 +94,10 @@ function buildRationale(
     rationale.push(adaptationExplanation);
   }
 
-  rationale.push(
-    `Tujuan sesi: ${prescription.objective}`,
-  );
+  rationale.push(`Tujuan sesi: ${prescription.objective}`);
 
   for (const segment of prescription.segments) {
-    rationale.push(
-      `${segment.type}: ${segment.description}`,
-    );
+    rationale.push(`${segment.type}: ${segment.description}`);
   }
 
   return rationale;

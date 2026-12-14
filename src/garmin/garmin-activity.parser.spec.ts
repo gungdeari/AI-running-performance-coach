@@ -1,4 +1,3 @@
-
 import { parseGarminActivity } from './garmin-activity.parser';
 
 describe('parseGarminActivity', () => {
@@ -49,9 +48,7 @@ describe('parseGarminActivity', () => {
       expect(result.data.sportType).toBe('running');
       expect(result.data.distanceM).toBe(1570.47);
       expect(result.data.averagePowerW).toBe(247);
-      expect(result.data.startedAt).toEqual(
-        new Date(1793401193000),
-      );
+      expect(result.data.startedAt).toEqual(new Date(1793401193000));
     }
   });
 

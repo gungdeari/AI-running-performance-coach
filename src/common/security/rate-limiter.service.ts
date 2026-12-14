@@ -9,17 +9,15 @@ interface RateLimitEntry {
 export class RateLimiterService {
   private readonly entries = new Map<string, RateLimitEntry>();
 
-    consume(key: string): {
-        allowed: boolean;
-        remaining: number;
-        retryAfterSeconds: number;
-    } {
+  consume(key: string): {
+    allowed: boolean;
+    remaining: number;
+    retryAfterSeconds: number;
+  } {
     const now = Date.now();
 
     const max = Number(process.env.AUTH_RATE_LIMIT_MAX ?? 5);
-    const windowMs = Number(
-        process.env.AUTH_RATE_LIMIT_WINDOW_MS ?? 60000,
-    );
+    const windowMs = Number(process.env.AUTH_RATE_LIMIT_WINDOW_MS ?? 60000);
 
     if (
       !Number.isInteger(max) ||
@@ -33,20 +31,17 @@ export class RateLimiterService {
     let entry = this.entries.get(key);
 
     if (!entry || entry.resetAt <= now) {
-        entry = {
-            count: 0,
-            resetAt: now + windowMs,
-        };
+      entry = {
+        count: 0,
+        resetAt: now + windowMs,
+      };
     }
 
     if (entry.count >= max) {
       return {
         allowed: false,
         remaining: 0,
-        retryAfterSeconds: Math.max(
-          1,
-          Math.ceil((entry.resetAt - now) / 1000),
-        ),
+        retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
       };
     }
 

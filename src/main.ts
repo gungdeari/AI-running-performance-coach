@@ -2,13 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { requestIdMiddleware } from './common/middleware/request-id.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const allowedOrigins = process.env.AUTH_ALLOWED_ORIGIN
-    ?.split(',')
+  const allowedOrigins = process.env.AUTH_ALLOWED_ORIGIN?.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
@@ -18,14 +17,14 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
 
+  app.use(requestIdMiddleware);
+
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,
+    exposedHeaders: ['X-Request-Id'],
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'X-CSRF-Token',
-    ],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
   });
 
   app.useGlobalPipes(
@@ -36,15 +35,11 @@ async function bootstrap() {
     }),
   );
 
-  app.useGlobalFilters(new GlobalExceptionFilter());
-
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Running Performance Coach API')
     .setDescription('REST API documentation')
     .setVersion('1.0')
-    .addCookieAuth(
-      process.env.AUTH_SESSION_COOKIE_NAME || 'rpc_session',
-    )
+    .addCookieAuth(process.env.AUTH_SESSION_COOKIE_NAME || 'rpc_session')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

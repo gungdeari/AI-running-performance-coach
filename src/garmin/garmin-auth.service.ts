@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 
 const TOKEN_URL =
@@ -71,10 +70,7 @@ export class GarminAuthService {
       throw new Error('Payload token tidak dapat divalidasi.');
     }
 
-    if (
-      typeof payload.exp !== 'number' ||
-      !Number.isFinite(payload.exp)
-    ) {
+    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
       throw new Error('Token tidak memiliki klaim exp yang valid.');
     }
 

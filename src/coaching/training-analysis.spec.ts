@@ -1,4 +1,3 @@
-
 import { analyzeTraining } from './training-analysis';
 import type { CoachingContext } from './coaching.types';
 

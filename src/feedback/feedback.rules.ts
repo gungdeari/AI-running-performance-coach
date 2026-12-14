@@ -12,10 +12,7 @@ import {
   WorkoutDifficulty,
 } from './feedback.types';
 
-function validateScore(
-  value: number | null,
-  fieldName: string,
-): number | null {
+function validateScore(value: number | null, fieldName: string): number | null {
   if (value === null) {
     return null;
   }
@@ -40,9 +37,7 @@ function validateWorkoutDifficulty(
     return null;
   }
 
-  if (
-    !(WORKOUT_DIFFICULTIES as readonly string[]).includes(value)
-  ) {
+  if (!(WORKOUT_DIFFICULTIES as readonly string[]).includes(value)) {
     throw new BadRequestException('Invalid workout difficulty.');
   }
 
@@ -56,9 +51,7 @@ function validatePerceivedResponse(
     return null;
   }
 
-  if (
-    !(PERCEIVED_RESPONSES as readonly string[]).includes(value)
-  ) {
+  if (!(PERCEIVED_RESPONSES as readonly string[]).includes(value)) {
     throw new BadRequestException('Invalid perceived response.');
   }
 
@@ -85,14 +78,8 @@ function validateNotes(value: string | null): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
-export function validateFeedbackInput(
-  input: FeedbackInput,
-): FeedbackInput {
-  if (
-    !input ||
-    typeof input !== 'object' ||
-    Array.isArray(input)
-  ) {
+export function validateFeedbackInput(input: FeedbackInput): FeedbackInput {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new BadRequestException('Invalid feedback payload.');
   }
 
@@ -134,9 +121,7 @@ export function validateFeedbackInput(
   return normalized;
 }
 
-export function hasFeedbackContent(
-  feedback: FeedbackInput,
-): boolean {
+export function hasFeedbackContent(feedback: FeedbackInput): boolean {
   return (
     feedback.rpe != null ||
     feedback.legFatigue != null ||

@@ -19,17 +19,17 @@ The current implementation focuses on the backend foundation and Garmin activity
 
 ## Technology Stack
 
-| Component | Technology |
-|---|---|
-| Backend Framework | NestJS |
-| Language | TypeScript |
-| Runtime | Node.js |
-| Database | PostgreSQL 16 |
-| ORM | Prisma 7 |
-| Database Adapter | `@prisma/adapter-pg` |
-| Activity Source | Garmin Connect Personal API |
-| Testing | Jest |
-| Containerization | Docker Compose |
+| Component         | Technology                  |
+| ----------------- | --------------------------- |
+| Backend Framework | NestJS                      |
+| Language          | TypeScript                  |
+| Runtime           | Node.js                     |
+| Database          | PostgreSQL 16               |
+| ORM               | Prisma 7                    |
+| Database Adapter  | `@prisma/adapter-pg`        |
+| Activity Source   | Garmin Connect Personal API |
+| Testing           | Jest                        |
+| Containerization  | Docker Compose              |
 
 ## Current Implementation
 
@@ -265,18 +265,18 @@ Integration tests require a reachable PostgreSQL database configured through `DA
 
 ## Development Progress
 
-| Stage | Description | Status |
-|---|---|---|
-| 00 | Project Baseline & Governance | Approved |
-| 01 | Architecture & Technology Stack | Approved |
-| 02 | Database Design & API Contract | Approved |
-| 03 | Garmin Integration & Activity Ingestion | In progress |
-| 04 | Performance Metrics Engine | Planned |
-| 05 | Coaching Specification & Training Engine | Planned |
-| 06 | Feedback, Strength Training & Goals | Planned |
-| 07 | Web Application & Dashboard | Planned |
-| 08 | Telegram Bot Integration | Planned |
-| 09 | Testing, Deployment & Final Integration | Planned |
+| Stage | Description                              | Status      |
+| ----- | ---------------------------------------- | ----------- |
+| 00    | Project Baseline & Governance            | Approved    |
+| 01    | Architecture & Technology Stack          | Approved    |
+| 02    | Database Design & API Contract           | Approved    |
+| 03    | Garmin Integration & Activity Ingestion  | In progress |
+| 04    | Performance Metrics Engine               | Planned     |
+| 05    | Coaching Specification & Training Engine | Planned     |
+| 06    | Feedback, Strength Training & Goals      | Planned     |
+| 07    | Web Application & Dashboard              | Planned     |
+| 08    | Telegram Bot Integration                 | Planned     |
+| 09    | Testing, Deployment & Final Integration  | Planned     |
 
 ## Project Structure
 

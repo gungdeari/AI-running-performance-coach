@@ -1,4 +1,3 @@
-
 import type {
   CoachingContext,
   CoachingRecommendationResult,
@@ -37,10 +36,7 @@ export function finalizeCoachingRecommendation(
 ): CoachingRecommendationResult {
   const analysis = analyzeTraining(context);
 
-  const validation = validateWorkoutPrescription(
-    prescription,
-    context,
-  );
+  const validation = validateWorkoutPrescription(prescription, context);
 
   if (!validation.valid) {
     return {
@@ -50,10 +46,7 @@ export function finalizeCoachingRecommendation(
     };
   }
 
-  const explanation = buildCoachingExplanation(
-    analysis,
-    prescription,
-  );
+  const explanation = buildCoachingExplanation(analysis, prescription);
 
   return {
     status: 'approved',
@@ -67,17 +60,12 @@ export function finalizeCoachingRecommendation(
 
 export function generateCoachingRecommendation(
   context: CoachingContext,
-  requestedWorkoutType?: Parameters<
-    typeof generateWorkoutPrescription
-  >[1],
+  requestedWorkoutType?: Parameters<typeof generateWorkoutPrescription>[1],
 ): CoachingRecommendationResult {
   const prescription = generateWorkoutPrescription(
     context,
     requestedWorkoutType,
   );
 
-  return finalizeCoachingRecommendation(
-    context,
-    prescription,
-  );
+  return finalizeCoachingRecommendation(context, prescription);
 }

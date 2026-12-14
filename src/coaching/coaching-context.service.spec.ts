@@ -1,4 +1,3 @@
-
 import { CoachingContextService } from './coaching-context.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TrainingGoalsService } from '../goals/training-goals.service';
@@ -147,9 +146,9 @@ describe('CoachingContextService', () => {
     });
 
     it('should reject an empty user ID', async () => {
-      await expect(
-        service.buildContext(' ', now),
-      ).rejects.toThrow('User ID is required');
+      await expect(service.buildContext(' ', now)).rejects.toThrow(
+        'User ID is required',
+      );
 
       expect(prisma.activity.findMany).not.toHaveBeenCalled();
       expect(trainingGoalsService.getActiveGoal).not.toHaveBeenCalled();
@@ -175,9 +174,7 @@ describe('CoachingContextService', () => {
 
       const context = await service.buildContext('user-1', now);
 
-      expect(trainingGoalsService.getActiveGoal).toHaveBeenCalledWith(
-        'user-1',
-      );
+      expect(trainingGoalsService.getActiveGoal).toHaveBeenCalledWith('user-1');
 
       expect(context.trainingGoal).toEqual({
         id: 'goal-1',

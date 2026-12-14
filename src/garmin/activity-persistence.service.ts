@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 
@@ -16,9 +15,7 @@ export interface ActivityPersistenceResult {
 
 @Injectable()
 export class ActivityPersistenceService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async persistActivities(
     payloads: unknown[],
@@ -50,8 +47,8 @@ export class ActivityPersistenceService {
       };
     }
 
-    const data: Prisma.ActivityCreateManyInput[] =
-      validActivities.map((activity) => ({
+    const data: Prisma.ActivityCreateManyInput[] = validActivities.map(
+      (activity) => ({
         userId,
         externalConnectionId,
 
@@ -95,7 +92,8 @@ export class ActivityPersistenceService {
         avgVerticalRatio: activity.avgVerticalRatio,
         maxRunningCadenceSpm: activity.maxRunningCadenceSpm,
         maxSpeedMps: activity.maxSpeedMps,
-      }));
+      }),
+    );
 
     const result = await this.prisma.activity.createMany({
       data,

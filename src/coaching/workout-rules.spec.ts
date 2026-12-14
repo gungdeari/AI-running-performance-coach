@@ -1,4 +1,7 @@
-import type { CoachingContext, CoachingActivityFeedback } from './coaching.types';
+import type {
+  CoachingContext,
+  CoachingActivityFeedback,
+} from './coaching.types';
 import type { PeriodMetrics } from '../metrics/metrics.types';
 
 import { generateWorkoutPrescription } from './workout-rules';
@@ -95,9 +98,7 @@ function createFeedback(
 describe('Workout Rules', () => {
   describe('Easy Run', () => {
     it('should generate Easy Run as the default workout', () => {
-      const prescription = generateWorkoutPrescription(
-        createContext(),
-      );
+      const prescription = generateWorkoutPrescription(createContext());
 
       expect(prescription.workoutType).toBe('easy');
       expect(prescription.intensity).toBe('low');
@@ -106,21 +107,19 @@ describe('Workout Rules', () => {
     });
 
     it('should generate a structured Easy Run prescription', () => {
-      const prescription = generateWorkoutPrescription(
-        createContext(),
-        'easy',
-      );
+      const prescription = generateWorkoutPrescription(createContext(), 'easy');
 
       expect(prescription.segments).toHaveLength(3);
 
-      expect(
-        prescription.segments.map((segment) => segment.type),
-      ).toEqual(['warmup', 'main', 'cooldown']);
+      expect(prescription.segments.map((segment) => segment.type)).toEqual([
+        'warmup',
+        'main',
+        'cooldown',
+      ]);
 
       expect(
         prescription.segments.reduce(
-          (total, segment) =>
-            total + (segment.durationMinutes ?? 0),
+          (total, segment) => total + (segment.durationMinutes ?? 0),
           0,
         ),
       ).toBe(prescription.durationMinutes);
@@ -151,9 +150,9 @@ describe('Workout Rules', () => {
         dataStatus: 'insufficient',
       });
 
-      expect(() =>
-        generateWorkoutPrescription(context, 'long_run'),
-      ).toThrow(RangeError);
+      expect(() => generateWorkoutPrescription(context, 'long_run')).toThrow(
+        RangeError,
+      );
     });
 
     it('should reject Long Run when recent activity count is insufficient', () => {
@@ -161,9 +160,9 @@ describe('Workout Rules', () => {
         activities: [],
       });
 
-      expect(() =>
-        generateWorkoutPrescription(context, 'long_run'),
-      ).toThrow(RangeError);
+      expect(() => generateWorkoutPrescription(context, 'long_run')).toThrow(
+        RangeError,
+      );
     });
 
     it('should reject Long Run when no valid distance baseline exists', () => {
@@ -173,9 +172,9 @@ describe('Workout Rules', () => {
         }),
       });
 
-      expect(() =>
-        generateWorkoutPrescription(context, 'long_run'),
-      ).toThrow(RangeError);
+      expect(() => generateWorkoutPrescription(context, 'long_run')).toThrow(
+        RangeError,
+      );
     });
   });
 
@@ -199,10 +198,7 @@ describe('Workout Rules', () => {
       'should reject automatic %s prescription',
       (workoutType) => {
         expect(() =>
-          generateWorkoutPrescription(
-            createContext(),
-            workoutType,
-          ),
+          generateWorkoutPrescription(createContext(), workoutType),
         ).toThrow(RangeError);
       },
     );
@@ -210,13 +206,9 @@ describe('Workout Rules', () => {
     it('should block tempo prescription when recent RPE is high', () => {
       const context = createContext();
 
-      context.strength.feedback = [
-        createFeedback({ rpe: 8 }),
-      ];
+      context.strength.feedback = [createFeedback({ rpe: 8 })];
 
-      expect(() =>
-        generateWorkoutPrescription(context, 'tempo'),
-      ).toThrow(
+      expect(() => generateWorkoutPrescription(context, 'tempo')).toThrow(
         'Automatic tempo prescription is blocked due to high recent RPE.',
       );
     });
@@ -225,34 +217,22 @@ describe('Workout Rules', () => {
   it('should reduce strength training load when leg fatigue is high', () => {
     const context = createContext();
 
-    context.strength.feedback = [
-      createFeedback({ legFatigue: 4 }),
-    ];
+    context.strength.feedback = [createFeedback({ legFatigue: 4 })];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('low');
     expect(result.durationMinutes).toBe(20);
     expect(result.title).toBe('Light Bodyweight Strength Training');
-    expect(result.rationaleObservationCodes).toContain(
-      'high_leg_fatigue',
-    );
+    expect(result.rationaleObservationCodes).toContain('high_leg_fatigue');
   });
 
   it('should reduce strength training load when workout difficulty is hard', () => {
     const context = createContext();
 
-    context.strength.feedback = [
-      createFeedback({ workoutDifficulty: 'HARD' }),
-    ];
+    context.strength.feedback = [createFeedback({ workoutDifficulty: 'HARD' })];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('low');
     expect(result.durationMinutes).toBe(20);
@@ -268,10 +248,7 @@ describe('Workout Rules', () => {
       createFeedback({ workoutDifficulty: 'VERY_HARD' }),
     ];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('low');
     expect(result.durationMinutes).toBe(20);
@@ -289,16 +266,11 @@ describe('Workout Rules', () => {
       }),
     ];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('low');
     expect(result.durationMinutes).toBe(20);
-    expect(result.rationaleObservationCodes).toContain(
-      'worse_than_expected',
-    );
+    expect(result.rationaleObservationCodes).toContain('worse_than_expected');
   });
 
   it('should record all applicable feedback observations', () => {
@@ -312,10 +284,7 @@ describe('Workout Rules', () => {
       }),
     ];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('low');
     expect(result.durationMinutes).toBe(20);
@@ -337,10 +306,7 @@ describe('Workout Rules', () => {
       }),
     ];
 
-    const result = generateWorkoutPrescription(
-      context,
-      'strength_training',
-    );
+    const result = generateWorkoutPrescription(context, 'strength_training');
 
     expect(result.intensity).toBe('moderate');
     expect(result.durationMinutes).toBe(25);
